@@ -1,8 +1,8 @@
 /* Instellingen van de trainingstool. Dit is het enige bestand dat je hoeft aan te passen. */
 window.TRAINING_CONFIG = {
   /* Supabase: Project Settings > API. De URL en de anon/publishable key zijn bedoeld om openbaar in een webpagina te staan. */
-  supabaseUrl: "https://JOUW-PROJECT.supabase.co",
-  supabaseAnonKey: "JOUW-ANON-KEY",
+  supabaseUrl: "https://rhlbyzctemwsfctfmnep.supabase.co",
+  supabaseAnonKey: "sb_publishable_JRCXp-8KdmmvC5CphI61Eg_HWSvJhXU",
 
   /* Wie zich met precies deze naam aanmeldt, krijgt automatisch de trainersmodus. */
   trainers: ["Nick Praas"],
