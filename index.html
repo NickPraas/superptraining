@@ -316,7 +316,7 @@ const huidig=()=>V.d.huidig.find(h=>h.ses===V.sid);
 const isDone=oid=>V.d.besproken.some(b=>b.ses===V.sid&&b.ond===oid);
 function scopeFb(){const multi=V.t.sessies.length>1;return V.d.feedback.filter(x=>!multi||x.ses===V.sid)}
 
-function renderAll(){renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
+function renderAll(){if(!me.trainer)V.tab='training';document.querySelector('#app .tabs').hidden=!me.trainer;renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===V.tab));
   $('#vTraining').hidden=V.tab!=='training';$('#vOverzicht').hidden=V.tab!=='overzicht';
   renderArt();renderForm();renderData()}
@@ -393,7 +393,7 @@ function tsv(){const t=V.t,c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
   return[['Training','Sessie','Onderdeel','Type','Vraag of opmerking','Naam','Tijd','Status','Antwoord'].join('\t')].concat(V.ovRows.map(x=>[t.titel,SES[x.ses]?sesLbl(x.ses):'',t.onderdelen[ondIdx(x.ond)]?.titel,TYPES[x.type]||x.type,x.tekst,x.naam,fmtT(x.ts),x.af?'Afgehandeld':'Open',x.antwoord].map(c).join('\t'))).join('\n')}
 
 /* ---------- acties ---------- */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V)return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V||!me.trainer)return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
 $('#onds').addEventListener('click',e=>{const b=e.target.closest('[data-ond]');if(b)goOnd(b.dataset.ond)});
 $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){goOnd(g.dataset.go);return}
   const b=e.target.closest('[data-act],[data-beg],[data-type]');if(!b||!V)return;const id=b.dataset.id,A=b.dataset.act;
