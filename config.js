@@ -5,7 +5,7 @@ window.TRAINING_CONFIG = {
   supabaseAnonKey: "sb_publishable_JRCXp-8KdmmvC5CphI61Eg_HWSvJhXU",
 
   /* Wie zich met precies deze naam aanmeldt, krijgt automatisch de trainersmodus. */
-  trainers: ["Nick Praas"],
+  trainers: ["Nick Praas", "Thijs Bruins"],
 
   /* Trainingen, sessies (datum JJJJ-MM-DD, dagdeel "overdag" of "avond") en onderdelen.
      Per onderdeel mogelijk: titel, duur (minuten), intro, punten [..], afas [menupaden], tip.
