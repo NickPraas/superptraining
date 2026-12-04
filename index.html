@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFAS-trainingen SUPERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+<style>
+/* VOICE: rustig en zakelijk, zoals het eigen SUPERP InSite-portaal van de deelnemers.
+   IDEA: een InSite-pagina — petrol kopbalk met menu, tegels, witte panelen.
+   PICTURE: de planning als InSite-tegels met grote datum; in de training het onderdeel zelf.
+   COLOUR and TYPE: petrol #00343C, cyaan #52C1DD, koppen #014854, grond #F1F5F9; Roboto 300–700.
+   LAYOUT: kopbalk over volle breedte, inhoud tot 1460px; training = onderdelenlijst links, inhoud rechts. */
+:root{color-scheme:light;--hd:#00343C;--hd2:#01454F;--cy:#52C1DD;--cy-t:#E3F5FA;--h:#014854;--ink:#333;--ink2:#5B6770;--bg:#F1F5F9;--card:#fff;--line:#DDE4EA;--link:#009EDA;--ok:#1E8A5A;--ok-t:#E1F4EA;--warn:#B26B00;--warn-t:#FFF2D9;--bad:#C0392B;--bad-t:#FBE5E2;--sh:0 1px 3px rgba(0,52,60,.10),0 2px 10px rgba(0,52,60,.05)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 Roboto,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{color:var(--h);margin:0;line-height:1.2;font-weight:700}
+h1{font-size:clamp(26px,3vw,32px)}h2{font-size:24px}h3{font-size:18px}h4{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 10px}a{color:var(--link)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.wrap{max-width:1460px;margin:0 auto;padding:0 max(4vw,16px)}
+.small{font-size:13px}.muted{color:var(--ink2)}.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.label{font-size:13px;font-weight:500;color:var(--ink2)}
+.card{background:var(--card);border-radius:4px;box-shadow:var(--sh);padding:22px 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 18px;border-radius:4px;border:1px solid transparent;font-weight:500;cursor:pointer;text-decoration:none;background:none}
+.btn.pri{background:var(--hd);color:#fff}.btn.pri:hover{background:var(--hd2)}.btn.pri:disabled{opacity:.45;cursor:default}
+.btn.sec{border-color:#B9C6CF;background:#fff;color:var(--h)}.btn.sec:hover{border-color:var(--h)}
+.btn.lnk{color:var(--link);padding:6px 8px;min-height:32px}.btn.lnk:hover{text-decoration:underline}
+.btn[aria-pressed=true]{background:var(--cy-t);border-color:var(--cy);color:var(--h)}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;background:#EEF2F5;color:var(--h);white-space:nowrap}
+.chip.cy{background:var(--cy-t)}.chip.ok{background:var(--ok-t);color:var(--ok)}.chip.warn{background:var(--warn-t);color:var(--warn)}.chip.bad{background:var(--bad-t);color:var(--bad)}
+input[type=text],textarea,select{width:100%;border:1px solid #C3CED6;border-radius:4px;padding:9px 11px;font-size:16px;background:#fff}
+textarea{resize:vertical;min-height:84px}
+.mode{background:var(--warn-t);color:#6B4300;font-size:14px;padding:9px max(4vw,16px);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="mode" class="mode" hidden></div>
+
+<style>
+.hd{background:var(--hd);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.hd .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-top:16px;padding-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#fff;margin-right:auto}
+.brand{align-items:center!important;flex-wrap:wrap}.brand img{display:block;height:auto;width:min(420px,100%)}
+.brand span{font-size:14px;color:#BFE6F0;border-left:1px solid #2E5A62;padding-left:14px;line-height:1.3}
+@media(max-width:600px){.brand span{border:0;padding:0}}
+.who{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--cy);color:var(--hd);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.who button{background:none;border:0;color:#BFE6F0;cursor:pointer;padding:6px;font-size:13px;text-decoration:underline}
+.nav{flex-basis:100%;display:flex;gap:4px 26px;flex-wrap:wrap;margin-top:12px}
+.nav a{color:#fff;text-decoration:none;font-size:17px;padding:6px 0 8px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{border-color:#2E7F8E}.nav a[aria-current=page]{border-color:var(--cy)}
+</style>
+<header class="hd"><div class="wrap">
+  <a class="brand" href="#" aria-label="Naar de startpagina"><img src="logo.png" width="612" height="72" alt="superp companies: SynTouch, Blueberry ICT, Interdobs"><span>AFAS-trainingen<br>december 2026</span></a>
+  <div class="who" id="who"></div>
+  <nav class="nav" id="nav" aria-label="Trainingen"></nav>
+</div></header>
+
+<style>
+.start{padding:28px 0 60px}
+.greet{margin:6px 0 26px;font-size:17px}
+.reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;margin-bottom:28px;align-items:start}
+.reg form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.reg label{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--h)}
+.reg .full{grid-column:1/-1}.hint{color:var(--bad);font-size:14px;min-height:20px;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--ink);padding:30px 22px 26px;min-height:300px;transition:box-shadow .15s,transform .15s}
+.tile:hover{box-shadow:0 4px 18px rgba(0,52,60,.16);transform:translateY(-2px)}
+.cal{width:92px;border-radius:6px;overflow:hidden;box-shadow:0 2px 6px rgba(0,52,60,.15);margin-bottom:14px}
+.cal i{display:block;background:var(--hd);color:#fff;font:500 12px/1 Roboto;font-style:normal;text-transform:lowercase;padding:6px 0}
+.cal b{display:block;background:#fff;color:var(--h);font-size:40px;line-height:1;padding:8px 0 4px}
+.cal small{display:block;background:#fff;color:var(--ink2);font-size:12px;padding:0 0 7px}
+.tile h3{font-size:20px;color:var(--hd)}
+.tile p{font-weight:300;font-size:14.5px;margin:0}
+.tile .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:14px}
+.tile.today{outline:3px solid var(--cy)}
+</style>
+<main id="start" class="start" hidden><div class="wrap">
+  <h1>Welkom bij de AFAS-trainingen</h1>
+  <p class="greet" id="greet"></p>
+  <section class="reg" id="regBox"></section>
+  <h2 style="font-size:20px;margin-bottom:14px">Planning</h2>
+  <div class="tiles" id="tiles"></div>
+</div></main>
+
+<style>
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;padding:24px 0 70px;align-items:start}
+.side{position:sticky;top:16px;padding:0;overflow:hidden}
+.side .sh{background:var(--hd2);color:#fff;padding:16px 18px}
+.side .sh b{display:block;font-size:17px}.side .sh small{color:#BFE6F0;font-size:13px}
+.prog{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.bar{height:6px;border-radius:3px;background:#E3EAEF;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cy);border-radius:3px}
+.onds{display:flex;flex-direction:column;padding:6px 0}
+.on{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;text-align:left;background:none;border:0;border-left:4px solid transparent;padding:10px 14px 10px 14px;cursor:pointer;font-size:14.5px;color:var(--ink);min-height:44px}
+.on:hover{background:#F4F8FA}
+.on[aria-current=true]{border-left-color:var(--cy);background:var(--cy-t);font-weight:500;color:var(--h)}
+.nr{width:26px;height:26px;border-radius:50%;border:2px solid #B9C6CF;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.nr.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.live{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--cy);border-radius:3px;padding:1px 5px;vertical-align:1px;text-transform:uppercase}
+.cnt{font-size:12px;font-weight:500;background:#EEF2F5;color:var(--h);border-radius:999px;padding:2px 8px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #C9D3DA;margin-bottom:18px}
+.tabs button{border:1px solid #C9D3DA;border-bottom:0;background:#E7EEF3;color:var(--ink2);padding:9px 16px;border-radius:4px 4px 0 0;cursor:pointer;font-size:14.5px;margin-bottom:-1px;min-height:42px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--h);font-weight:500}
+.state{font-size:14px;padding:9px 14px;border-radius:4px;background:var(--cy-t);color:var(--h);margin-bottom:14px}
+.state.warn{background:var(--warn-t);color:#6B4300}
+.follow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--hd);color:#fff;border-radius:4px;padding:11px 16px;margin-bottom:16px}
+.follow b{color:var(--cy)}.follow .btn{margin-left:auto;background:var(--cy);color:var(--hd)}
+.col{display:grid;gap:18px}
+.ahead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tctl{display:flex;gap:8px;flex-wrap:wrap}
+.lead{font-size:16.5px;font-weight:300;color:#2A3B40;max-width:75ch;margin-top:10px}
+.pts{margin:0;padding-left:20px}.pts li{margin:4px 0}
+.paths{display:flex;flex-wrap:wrap;gap:8px}.paths code{background:#EEF4F7;border:1px solid var(--line);border-radius:3px;padding:3px 8px;font:13.5px/1.4 Consolas,monospace;color:var(--h)}
+.tip{background:var(--cy-t);border-left:4px solid var(--cy);padding:10px 14px;margin-top:16px;border-radius:0 4px 4px 0}
+.empty{color:var(--ink2);font-style:italic;margin-top:12px}
+.concept{margin-top:16px;font-size:13px;color:var(--warn)}
+.q{font-weight:500;color:var(--h);margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.tally{font-size:13px;color:var(--ink2);margin-left:6px}
+.types{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.fi{border-top:1px solid var(--line);padding:14px 0}
+.fi:first-child{border-top:0}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;font-size:14px}
+.fi.done>.pre{color:var(--ink2)}
+.ans{background:#F4F8FA;border-left:3px solid var(--ok);padding:8px 12px;margin:8px 0;border-radius:0 4px 4px 0}
+.fa{display:flex;gap:2px;flex-wrap:wrap;margin-top:4px}
+.ed{display:grid;gap:8px;margin-top:8px}.ed div{display:flex;gap:8px;flex-wrap:wrap}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pn .btn{max-width:48%;text-align:left}
+.t-vraag{background:#E3EEFB;color:#1D5FA8}.t-opmerking{background:#EEF2F5;color:var(--h)}.t-verbeter{background:var(--warn-t);color:var(--warn)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static}.onds{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.on{flex:none;width:240px;scroll-snap-align:start;border-left:0;border-bottom:4px solid transparent}.on[aria-current=true]{border-bottom-color:var(--cy)}.reg{grid-template-columns:1fr}.reg form{grid-template-columns:1fr}}
+</style>
+<div id="app" class="wrap" hidden><div class="app">
+  <aside class="card side">
+    <div class="sh"><b id="sTitle"></b><small id="sDate"></small></div>
+    <div class="prog"><span id="pTxt"></span><div class="bar"><i id="pBar" style="width:0"></i></div></div>
+    <nav class="onds" id="onds" aria-label="Onderdelen"></nav>
+  </aside>
+  <main>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="training" aria-selected="true">Training</button>
+      <button role="tab" data-tab="overzicht" aria-selected="false">Feedback-overzicht <span class="cnt" id="fbCnt">0</span></button>
+    </div>
+    <div id="state" class="state" hidden></div>
+    <section id="vTraining" class="col">
+      <div id="follow" hidden></div>
+      <article id="art" class="card"></article>
+      <section class="card">
+        <h3 style="margin-bottom:14px">Jouw feedback</h3>
+        <p class="q">Hoe helder is dit onderdeel voor jou?</p>
+        <div class="seg" id="beg"></div>
+        <p class="q">Vraag, opmerking of verbeterpunt</p>
+        <div class="types" id="types"></div>
+        <textarea id="fbTxt" rows="3" maxlength="4000" placeholder="Typ hier je vraag, opmerking of verbeterpunt"></textarea>
+        <div class="frow"><span class="small muted" id="fbAs"></span><button class="btn pri" id="fbSave" disabled>Opslaan</button></div>
+      </section>
+      <section class="card"><div class="lh"><h3>Feedback bij dit onderdeel</h3><span id="lCnt" class="small muted"></span></div><div id="list"></div></section>
+      <nav class="pn" id="pn"></nav>
+    </section>
+    <section id="vOverzicht" class="col" hidden></section>
+  </main>
+</div></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi b{display:block;font-size:32px;color:var(--h);line-height:1.1}.kpi span{font-size:13.5px;color:var(--ink2)}
+.brow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.sbar{display:flex;height:14px;border-radius:3px;overflow:hidden;background:#EEF2F5}.sbar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:4px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.filt label{display:grid;gap:4px;font-size:13px;color:var(--ink2);flex:1 1 160px}
+.filt select{font-size:15px;padding:7px 9px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--h);font-weight:500;border-bottom:2px solid var(--line);padding:8px 8px}td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.nw{white-space:nowrap}
+.dl{columns:3 220px;font-size:14px;margin:8px 0 0;padding-left:18px}
+.ov{position:fixed;inset:0;background:rgba(0,30,35,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.ov .card{width:min(760px,100%);display:grid;gap:10px}.ov textarea{min-height:260px;font:13px/1.4 Consolas,monospace}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 18px;border-radius:4px;box-shadow:var(--sh);z-index:30;font-size:14.5px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2)}.stack td:empty{display:none}.brow{grid-template-columns:1fr auto}.brow .sbar{grid-column:1/-1;order:3}}
+</style>
+<div id="ovl" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+
+<script>
+{
+const CFG=window.TRAINING_CONFIG||{trainingen:[]};
+const SES={},ORDER=[];
+CFG.trainingen.forEach(t=>t.sessies.forEach(s=>{SES[s.id]={t,s};ORDER.push(s.id)}));
+const sk=id=>SES[id].s.datum+(SES[id].s.dagdeel==='avond'?'1':'0');
+ORDER.sort((a,b)=>sk(a).localeCompare(sk(b)));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>new Date().toISOString();
+const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
+const fmtT=ts=>{try{return new Date(ts).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+const dP=iso=>{const[y,m,d]=iso.split('-').map(Number),dt=new Date(y,m-1,d);return{dag:d,mnd:dt.toLocaleDateString('nl-NL',{month:'long'}),wd:dt.toLocaleDateString('nl-NL',{weekday:'long'}),kort:dt.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}};
+const sesLbl=sid=>{const{s}=SES[sid],p=dP(s.datum);return p.kort+(s.dagdeel==='avond'?' (avond)':'')};
+const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const TYPES={vraag:'Vraag',opmerking:'Opmerking',verbeter:'Verbeterpunt'};
+const BEG=[['helder','Helder','#1E8A5A'],['deels','Grotendeels','#E0A526'],['onduidelijk','Onduidelijk','#C0392B']];
+let me=LS.get('nstr-me',null),regEdit=false,pending=null,V=null;
+if(me&&!me.voornaam)me=null;
+
+/* ---------- opslag: centraal (Supabase) of lokaal ---------- */
+const norm=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const TRN=(CFG.trainers||[]).map(norm),isTrainer=n=>TRN.includes(norm(n));
+const COLS=['feedback','begrip','besproken','huidig','deelnemers'];
+const SBOK=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^https:\/\//.test(CFG.supabaseUrl)&&!/JOUW-/.test(CFG.supabaseUrl+CFG.supabaseAnonKey)&&window.supabase);
+const store={mode:SBOK?'db':'local',ro:false,sb:SBOK?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null,
+  local:LS.get('nstr-data',{}),subs:[],cache:{},loaded:{},loading:{},chan:null,
+  rows(c,tr){if(!this.sb)return Object.entries(this.local[c]||{}).filter(([,v])=>v.tr===tr).map(([id,v])=>Object.assign({id},v));return Object.values((this.cache[tr]||{})[c]||{})},
+  emit(c,tr){if(!this.sb)LS.set('nstr-data',this.local);this.subs.filter(h=>h.c===c&&(!tr||h.tr===tr)).forEach(h=>h.cb(this.rows(c,h.tr),false))},
+  setRow(c,id,d){((this.cache[d.tr]??={})[c]??={})[id]=Object.assign({},d,{id})},
+  rmRow(c,id){for(const tr in this.cache){const m=this.cache[tr][c];if(m&&m[id]){delete m[id];return tr}}return null},
+  find(c,id){for(const tr in this.cache){const m=this.cache[tr][c];if(m&&m[id])return m[id]}return null},
+  async load(tr){const{data,error}=await this.sb.from('items').select('col,id,data').eq('tr',tr);if(error)throw error;
+    const f={};data.forEach(r=>{(f[r.col]??={})[r.id]=Object.assign({},r.data,{id:r.id})});this.cache[tr]=f;this.loaded[tr]=true;COLS.forEach(c=>this.emit(c,tr))},
+  realtime(){if(this.chan)return;this.chan=this.sb.channel('items-live').on('postgres_changes',{event:'*',schema:'public',table:'items'},p=>{
+      if(p.eventType==='DELETE'){const o=p.old||{};const tr=this.rmRow(o.col,o.id)||o.tr;if(tr)this.emit(o.col,tr)}
+      else{const n=p.new||{};if(!n.col||!n.data)return;this.setRow(n.col,n.id,n.data);this.emit(n.col,n.tr)}}).subscribe()},
+  sub(c,tr,cb,err){const h={c,tr,cb,err};this.subs.push(h);
+    if(!this.sb)setTimeout(()=>cb(this.rows(c,tr),false));
+    else{this.realtime();if(this.loaded[tr])setTimeout(()=>cb(this.rows(c,tr),false));
+      else if(!this.loading[tr])this.loading[tr]=this.load(tr).catch(e=>{this.loading[tr]=null;this.subs.filter(x=>x.tr===tr&&x.err).forEach(x=>x.err(e))})}
+    return()=>{this.subs=this.subs.filter(x=>x!==h)}},
+  async put(c,id,d){if(!this.sb){(this.local[c]??={})[id]=d;this.emit(c);return}
+    const{error}=await this.sb.from('items').upsert({col:c,id,tr:d.tr,data:d});if(error)throw error;this.setRow(c,id,d);this.emit(c,d.tr)},
+  async patch(c,id,p){if(!this.sb){const r=(this.local[c]||{})[id];if(r)Object.assign(r,p);this.emit(c);return}
+    const cur=this.find(c,id);if(!cur)throw new Error('niet gevonden');const d=Object.assign({},cur,p);delete d.id;return this.put(c,id,d)},
+  async del(c,id){if(!this.sb){delete(this.local[c]||{})[id];this.emit(c);return}
+    const{error}=await this.sb.from('items').delete().eq('col',c).eq('id',id);if(error)throw error;const tr=this.rmRow(c,id);if(tr)this.emit(c,tr)}};
+/* vangnet: elke 30 s verversen, voor het geval een live-melding gemist is */
+setInterval(()=>{if(!store.sb||document.hidden)return;new Set(store.subs.map(h=>h.tr)).forEach(tr=>{if(store.loaded[tr])store.load(tr).catch(()=>{})})},30000);
+const ready=Promise.resolve();
+function renderMode(){const m=$('#mode');const t=store.mode==='local'?'Nog niet gekoppeld aan de centrale database (vul config.js in). Wat je nu vastlegt, blijft alleen in deze browser bewaard.':'';m.textContent=t;m.hidden=!t}
+renderMode();
+async function save(fn){try{await fn();return true}catch(e){
+    try{await new Promise(r=>setTimeout(r,500+Math.random()*700));await fn();return true}catch(e2){}
+    toast('Opslaan mislukt. Controleer je verbinding en probeer het opnieuw.');return false}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+function clip(text){const done=()=>toast('Gekopieerd. Plak het in Excel.');
+  const fb=()=>{const o=$('#ovl');o.hidden=false;o.className='ov';o.innerHTML='<div class=card><h3>Kopieer de tabel</h3><p class="small muted">Kopiëren via de knop lukt hier niet. Selecteer alles hieronder (Ctrl+A) en kopieer (Ctrl+C).</p><textarea readonly></textarea><div><button class="btn sec" data-close>Sluiten</button></div></div>';const ta=o.querySelector('textarea');ta.value=text;ta.focus();ta.select()};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}}
+$('#ovl').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='ovl'){$('#ovl').hidden=true;$('#ovl').innerHTML=''}});
+
+if(me)me.trainer=isTrainer(me.naam);
+/* ---------- kopbalk ---------- */
+function renderHead(active){
+  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const sid=t.sessies.length===1?t.sessies[0].id:(V&&V.t.id===t.id?V.sid:t.sessies[0].id);return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('');
+  $('#who').innerHTML=me?'<span class=av>'+esc(ini(me.naam))+'</span><span>'+esc(me.naam)+(me.trainer?' · trainer':'')+'</span><button id=whoEdit>Wijzig</button>':'';
+}
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&!me){e.preventDefault();askReg(a.dataset.sid)}});
+$('#who').addEventListener('click',e=>{if(e.target.id==='whoEdit'){regEdit=true;if(location.hash.length>1)location.hash='';else renderStart()}});
+
+/* ---------- startpagina ---------- */
+function askReg(sid){pending=sid;regEdit=true;if(location.hash.length>1)location.hash='';else renderStart();setTimeout(()=>{const n=$('#rVn');if(n){n.focus();$('#rHint').textContent='Vul eerst je naam in, dan ga je door naar '+SES[sid].t.titel+'.'}},30)}
+function renderStart(){
+  $('#start').hidden=false;$('#app').hidden=true;document.title='AFAS-trainingen SUPERP';renderHead(null);
+  const h=new Date().getHours(),g=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+  $('#greet').textContent=me?g+' '+me.voornaam:g+'. Vul je naam in en kies je training.';
+  const box=$('#regBox');
+  if(me&&!regEdit){box.innerHTML='';box.hidden=true}
+  else{box.hidden=false;box.className='reg card';box.innerHTML=`<div><h3>Wie ben je?</h3><p class="muted" style="margin-top:8px">Je hebt geen account nodig. Met je naam word je als deelnemer van de training geregistreerd. Je naam staat ook bij alles wat je vastlegt, en andere deelnemers zien je vragen en opmerkingen. Deze browser onthoudt je naam tot je die wijzigt.</p></div>
+    <form id="rForm" novalidate><label>Voornaam<input type="text" id="rVn" maxlength="40" autocomplete="given-name" value="${esc(me?.voornaam||'')}"></label>
+    <label>Achternaam<input type="text" id="rAn" maxlength="60" autocomplete="family-name" value="${esc(me?.achternaam||'')}"></label>
+    <label class="full">Afdeling of functie<input type="text" id="rAfd" maxlength="60" placeholder="Optioneel" value="${esc(me?.afd||'')}"></label>
+    <p class="hint full" id="rHint"></p><div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" type="submit">${me?'Opslaan':'Aanmelden'}</button>${me?'<button class="btn sec" type="button" id="rCancel">Annuleren</button>':''}</div></form>`}
+  $('#tiles').innerHTML=ORDER.map(sid=>{const{t,s}=SES[sid],p=dP(s.datum),td=s.datum===TODAY,past=s.datum<TODAY;
+    return`<a class="card tile${td?' today':''}" href="#${esc(sid)}" data-sid="${esc(sid)}"><div class="cal"><i>${esc(p.wd)}</i><b>${p.dag}</b><small>${esc(p.mnd)}</small></div>
+    <h3>${esc(t.titel)}</h3><p>${esc(t.doelgroep)}${s.dagdeel==='avond'?', avondsessie':''}</p>
+    <div class="chips">${td?'<span class="chip cy">Vandaag</span>':''}${past?'<span class="chip">Geweest</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></a>`}).join('');
+}
+$('#regBox').addEventListener('submit',e=>{e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
+  if(!vn){$('#rHint').textContent='Vul je voornaam in.';$('#rVn').focus();return}
+  if(!an){$('#rHint').textContent='Vul je achternaam in.';$('#rAn').focus();return}
+  const naam=vn+' '+an;me={pid:me?.pid||uid(),voornaam:vn,achternaam:an,naam,afd:$('#rAfd').value.trim(),trainer:isTrainer(naam)};LS.set('nstr-me',me);regEdit=false;
+  if(pending){const p=pending;pending=null;if(location.hash.slice(1)===p)route();else location.hash=p}else renderStart()});
+$('#regBox').addEventListener('click',e=>{if(e.target.id==='rCancel'){regEdit=false;pending=null;renderStart()}});
+$('#tiles').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&(!me||regEdit)){e.preventDefault();askReg(a.dataset.sid)}});
+
+/* ---------- trainingspagina ---------- */
+function closeSession(){if(!V)return;V.un.forEach(f=>{try{f()}catch(e){}});clearTimeout(V.timer);V=null}
+async function openSession(sid){
+  $('#start').hidden=true;$('#app').hidden=false;
+  if(V&&V.sid===sid){renderAll();return}
+  closeSession();const{t,s}=SES[sid];
+  const my=V={sid,t,s,ond:LS.get('nstr-pos-'+sid,null),tab:'training',ftype:'vraag',draft:{},edit:null,afh:null,delAsk:null,dirty:false,
+    filt:{ses:'deze',type:'',st:''},d:{feedback:[],begrip:[],besproken:[],huidig:[],deelnemers:[]},un:[],seen:new Set(),load:true,stale:false,err:false,reg:false};
+  if(!t.onderdelen.some(o=>o.id===my.ond))my.ond=t.onderdelen[0]?.id;
+  document.title=t.titel+' · AFAS-training SUPERP';window.scrollTo(0,0);renderAll();
+  await ready;if(V!==my)return;
+  my.timer=setTimeout(()=>{if(V===my&&my.load){my.stale=true;renderState()}},10000);
+  ['feedback','begrip','besproken','huidig','deelnemers'].forEach(c=>my.un.push(store.sub(c,t.id,(rows,cache)=>{
+    if(V!==my)return;my.d[c]=rows;
+    if(!cache){my.seen.add(c);if(my.seen.size===5){my.load=false;my.stale=false;clearTimeout(my.timer)}if(c==='deelnemers')regCheck(rows)}
+    renderData()},e=>{if(V!==my)return;my.load=false;my.err=true;clearTimeout(my.timer);renderState()})));
+}
+function regCheck(rows){if(V.reg||store.ro)return;V.reg=true;const id=V.sid+'~'+me.pid,r=rows.find(x=>x.id===id);
+  if(!r||r.naam!==me.naam||(r.afd||'')!==(me.afd||'')||!!r.trainer!==!!me.trainer)save(()=>store.put('deelnemers',id,{tr:V.t.id,ses:V.sid,pid:me.pid,voornaam:me.voornaam,achternaam:me.achternaam,naam:me.naam,afd:me.afd||'',trainer:!!me.trainer,ts:now()}))}
+const ondIdx=id=>V.t.onderdelen.findIndex(o=>o.id===id);
+const curOnd=()=>V.t.onderdelen[ondIdx(V.ond)];
+const huidig=()=>V.d.huidig.find(h=>h.ses===V.sid);
+const isDone=oid=>V.d.besproken.some(b=>b.ses===V.sid&&b.ond===oid);
+function scopeFb(){const multi=V.t.sessies.length>1;return V.d.feedback.filter(x=>!multi||x.ses===V.sid)}
+
+function renderAll(){renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===V.tab));
+  $('#vTraining').hidden=V.tab!=='training';$('#vOverzicht').hidden=V.tab!=='overzicht';
+  renderArt();renderForm();renderData()}
+function renderData(){if(!V)return;renderState();renderSide();$('#fbCnt').textContent=scopeFb().length;
+  if(V.tab==='training'){renderFollow();renderTctl();renderBeg();if(V.edit||V.afh)V.dirty=true;else renderList()}else renderOverview()}
+function renderState(){const el=$('#state');let t='',w=false;
+  if(V.err){t='De verbinding met de gedeelde opslag is verbroken. Ververs de pagina om opnieuw te verbinden.';w=true}
+  else if(V.stale){t='De gedeelde gegevens zijn nog niet bereikbaar. Wat je ziet, kan onvolledig zijn.';w=true}
+  else if(V.load&&store.mode!=='local')t='Gegevens laden…';
+  el.textContent=t;el.hidden=!t;el.className='state'+(w?' warn':'')}
+function renderSide(){const on=V.t.onderdelen,hu=huidig(),cnt={};scopeFb().forEach(f=>cnt[f.ond]=(cnt[f.ond]||0)+1);
+  const nd=on.filter(o=>isDone(o.id)).length;$('#pTxt').textContent=nd+' van '+on.length+' onderdelen besproken';$('#pBar').style.width=(on.length?nd/on.length*100:0)+'%';
+  $('#onds').innerHTML=on.map((o,i)=>{const d=isDone(o.id);return`<button class="on" data-ond="${esc(o.id)}"${o.id===V.ond?' aria-current="true"':''}><span class="nr${d?' ok':''}">${d?'✓':i+1}</span><span>${esc(o.titel)}${hu&&hu.ond===o.id?'<em class="live">nu</em>':''}</span>${cnt[o.id]?'<span class="cnt">'+cnt[o.id]+'</span>':'<span></span>'}</button>`}).join('')}
+function renderArt(){const o=curOnd(),i=ondIdx(V.ond),n=V.t.onderdelen.length;
+  if(!o){$('#art').innerHTML='<p class="empty">Voor deze training zijn nog geen onderdelen ingevoerd.</p>';$('#pn').innerHTML='';return}
+  const has=o.intro||o.punten?.length||o.afas?.length;
+  $('#art').innerHTML=`<div class="ahead"><span class="label">Onderdeel ${i+1} van ${n}${o.duur?' · ongeveer '+esc(o.duur)+' minuten':''}</span><div class="tctl" id="tctl"></div></div>
+    <h2>${esc(o.titel)}</h2>${o.intro?'<p class="lead">'+esc(o.intro)+'</p>':''}
+    ${o.punten?.length?'<h4>Wat bespreken we</h4><ul class="pts">'+o.punten.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':''}
+    ${o.afas?.length?'<h4>Waar vind je het in AFAS</h4><div class="paths">'+o.afas.map(p=>'<code>'+esc(p)+'</code>').join('')+'</div>':''}
+    ${o.tip?'<p class="tip"><b>Tip:</b> '+esc(o.tip)+'</p>':''}
+    ${has?'':'<p class="empty">De uitleg voor dit onderdeel volgt.</p>'}${V.t.concept?'<p class="concept">Conceptindeling: de onderdelen en uitleg worden nog aangevuld.</p>':''}`;
+  const p=V.t.onderdelen[i-1],q=V.t.onderdelen[i+1];
+  $('#pn').innerHTML=(p?`<button class="btn sec" data-go="${esc(p.id)}">← ${esc(p.titel)}</button>`:'<span></span>')+(q?`<button class="btn pri" data-go="${esc(q.id)}">${esc(q.titel)} →</button>`:'');
+  renderTctl()}
+function renderTctl(){const el=$('#tctl');if(!el)return;const d=isDone(V.ond),hu=huidig(),live=hu&&hu.ond===V.ond;
+  el.innerHTML=me.trainer?`<button class="btn sec" data-act="live" aria-pressed="${!!live}">${live?'Nu in bespreking':'Zet als huidig onderwerp'}</button><button class="btn sec" data-act="done" aria-pressed="${d}">${d?'✓ Besproken':'Markeer als besproken'}</button>`
+    :(live?'<span class="chip cy">Wordt nu besproken</span>':'')+(d?'<span class="chip ok">✓ Besproken</span>':'')}
+function renderFollow(){const el=$('#follow'),hu=huidig();
+  if(!hu||hu.ond===V.ond||ondIdx(hu.ond)<0||me.trainer){el.hidden=true;return}
+  const o=V.t.onderdelen[ondIdx(hu.ond)];el.hidden=false;el.className='follow';
+  el.innerHTML=`<span>De trainer is nu bij onderdeel ${ondIdx(hu.ond)+1}: <b>${esc(o.titel)}</b></span><button class="btn" data-go="${esc(o.id)}">Ga erheen</button>`}
+function renderBeg(){const rows=V.d.begrip.filter(b=>b.ses===V.sid&&b.ond===V.ond),mine=rows.find(b=>b.pid===me.pid);
+  const c={};rows.forEach(b=>c[b.v]=(c[b.v]||0)+1);
+  $('#beg').innerHTML=BEG.map(([k,l])=>`<button class="btn sec" data-beg="${k}" aria-pressed="${mine?.v===k}">${l}</button>`).join('')+
+    (rows.length?`<span class="tally">${BEG.map(([k,l])=>l+': '+(c[k]||0)).join(' · ')}</span>`:'<span class="tally">Nog geen reacties</span>')}
+function renderForm(){$('#types').innerHTML=Object.entries(TYPES).map(([k,l])=>`<button class="btn sec" data-type="${k}" aria-pressed="${V.ftype===k}">${l}</button>`).join('');
+  $('#fbTxt').value=V.draft[V.ond]||'';$('#fbAs').textContent='Wordt opgeslagen als '+me.naam+' · Ctrl+Enter om op te slaan';updSave()}
+function updSave(){$('#fbSave').disabled=!$('#fbTxt').value.trim()}
+function renderList(){V.dirty=false;const multi=V.t.sessies.length>1;
+  const rows=V.d.feedback.filter(f=>f.ond===V.ond).sort((a,b)=>(a.ses===V.sid?0:1)-(b.ses===V.sid?0:1)||String(a.ts).localeCompare(String(b.ts)));
+  $('#lCnt').textContent=rows.length?rows.length+(rows.length===1?' reactie':' reacties')+(multi?' (beide sessies)':''):'';
+  $('#list').innerHTML=rows.length?rows.map(f=>{const own=f.pid===me.pid;
+    return`<div class="fi${f.af?' done':''}"><div class="fh"><span class="chip t-${esc(f.type)}">${esc(TYPES[f.type]||f.type)}</span><b>${esc(f.naam)}</b><span class="small muted">${esc(fmtT(f.ts))}${multi?' · '+esc(SES[f.ses]?sesLbl(f.ses):''):''}${f.gewijzigd?' · bewerkt':''}</span>${f.af?'<span class="chip ok">Afgehandeld</span>':''}</div>
+    ${V.edit===f.id?`<div class="ed"><textarea id="edTxt" maxlength="4000"></textarea><div><button class="btn pri" data-act="edSave" data-id="${esc(f.id)}">Opslaan</button><button class="btn sec" data-act="edCancel">Annuleren</button></div></div>`:`<p class="pre">${esc(f.tekst)}</p>`}
+    ${f.antwoord&&V.afh!==f.id?`<div class="ans"><span class="label">Antwoord${f.afBy?' van '+esc(f.afBy):''}</span><p class="pre" style="margin:2px 0 0">${esc(f.antwoord)}</p></div>`:''}
+    ${V.afh===f.id?`<div class="ed"><label class="label" for="afTxt">Antwoord of afspraak (optioneel)</label><textarea id="afTxt" maxlength="4000"></textarea><div><button class="btn pri" data-act="afSave" data-id="${esc(f.id)}">Markeer als afgehandeld</button><button class="btn sec" data-act="afCancel">Annuleren</button></div></div>`:''}
+    <div class="fa">${own&&V.edit!==f.id?`<button class="btn lnk" data-act="edit" data-id="${esc(f.id)}">Bewerken</button><button class="btn lnk" data-act="del" data-id="${esc(f.id)}">${V.delAsk===f.id?'Zeker weten? Klik nogmaals':'Verwijderen'}</button>`:''}
+    ${me.trainer&&V.afh!==f.id?(f.af?`<button class="btn lnk" data-act="reopen" data-id="${esc(f.id)}">Heropenen</button>`:`<button class="btn lnk" data-act="afh" data-id="${esc(f.id)}">Afhandelen</button>`):''}</div></div>`}).join('')
+    :'<p class="muted" style="margin:6px 0 0">Nog geen vragen of opmerkingen bij dit onderdeel.</p>';
+  const ed=$('#edTxt');if(ed){ed.value=V.editTxt??'';ed.focus()}const af=$('#afTxt');if(af){af.value=V.afTxt??'';af.focus()}}
+function goOnd(id){if(ondIdx(id)<0)return;V.ond=id;LS.set('nstr-pos-'+V.sid,id);V.edit=V.afh=V.delAsk=null;V.tab='training';renderAll();
+  if(innerWidth<900)$('#art').scrollIntoView({block:'start'});else window.scrollTo({top:0})}
+
+/* ---------- overzicht ---------- */
+function renderOverview(){const t=V.t,multi=t.sessies.length>1,f=V.filt,inS=x=>!multi||f.ses==='alle'||x.ses===V.sid;
+  const all=V.d.feedback.filter(inS),fb=all.filter(x=>(!f.type||x.type===f.type)&&(!f.st||(f.st==='open'?!x.af:x.af))).sort((a,b)=>ondIdx(a.ond)-ondIdx(b.ond)||String(a.ts).localeCompare(String(b.ts)));
+  const deel=V.d.deelnemers.filter(x=>inS(x)&&!x.trainer).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
+  const openV=all.filter(x=>x.type==='vraag'&&!x.af).length,nd=t.onderdelen.filter(o=>isDone(o.id)).length;
+  const beg=V.d.begrip.filter(inS);V.ovRows=fb;
+  $('#vOverzicht').innerHTML=`<div class="kpis"><div class="card kpi"><b>${deel.length}</b><span>deelnemers geregistreerd</span></div><div class="card kpi"><b>${all.length}</b><span>vragen en opmerkingen</span></div><div class="card kpi"><b>${openV}</b><span>open vragen</span></div><div class="card kpi"><b>${nd}/${t.onderdelen.length}</b><span>onderdelen besproken (deze sessie)</span></div></div>
+  <section class="card"><h3>Hoe helder was het per onderdeel?</h3><div class="legend">${BEG.map(([,l,c])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('')}</div>
+  ${t.onderdelen.map((o,i)=>{const r=beg.filter(b=>b.ond===o.id),n=r.length,c=k=>r.filter(b=>b.v===k).length;
+    return`<div class="brow"><span>${i+1}. ${esc(o.titel)}</span><div class="sbar">${n?BEG.map(([k,,col])=>'<i style="width:'+(c(k)/n*100)+'%;background:'+col+'"></i>').join(''):''}</div><span class="small muted" style="white-space:nowrap">${n?BEG.map(([k])=>c(k)).join(' / '):'geen reacties'}</span></div>`}).join('')}</section>
+  <section class="card"><div class="lh"><h3>Alle vragen en opmerkingen</h3><button class="btn sec" data-act="copy"${fb.length?'':' disabled'}>Kopieer voor Excel</button></div>
+  <div class="filt">${multi?`<label>Sessie<select data-f="ses"><option value="deze">Deze sessie (${esc(sesLbl(V.sid))})</option><option value="alle">Beide sessies</option></select></label>`:''}
+  <label>Type<select data-f="type"><option value="">Alle typen</option>${Object.entries(TYPES).map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')}</select></label>
+  <label>Status<select data-f="st"><option value="">Alles</option><option value="open">Open</option><option value="af">Afgehandeld</option></select></label></div>
+  ${fb.length?`<table class="stack"><thead><tr><th>Onderdeel</th><th>Type</th><th>Vraag of opmerking</th><th>Naam</th>${multi?'<th>Sessie</th>':''}<th>Tijd</th><th>Status</th></tr></thead><tbody>
+  ${fb.map(x=>`<tr><td>${ondIdx(x.ond)+1}. ${esc(t.onderdelen[ondIdx(x.ond)]?.titel||'')}</td><td><span class="chip t-${esc(x.type)}">${esc(TYPES[x.type]||x.type)}</span></td><td class="pre">${esc(x.tekst)}${x.antwoord?'<div class="ans small">'+esc(x.antwoord)+'</div>':''}</td><td>${esc(x.naam)}</td>${multi?'<td class="nw">'+esc(SES[x.ses]?sesLbl(x.ses):'')+'</td>':''}<td class="nw">${esc(fmtT(x.ts))}</td><td>${x.af?'<span class="chip ok">Afgehandeld</span>':'<span class="chip">Open</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Geen vragen of opmerkingen binnen deze selectie.</p>'}</section>
+  <section class="card"><details><summary style="cursor:pointer;font-weight:500;color:var(--h)">Deelnemers (${deel.length})</summary>${deel.length?'<ul class="dl">'+deel.map(x=>'<li>'+esc(x.naam)+(x.afd?' <span class="muted">· '+esc(x.afd)+'</span>':'')+'</li>').join('')+'</ul>':'<p class="muted">Nog niemand geregistreerd.</p>'}</details></section>`;
+  document.querySelectorAll('#vOverzicht select[data-f]').forEach(s=>s.value=f[s.dataset.f])}
+function tsv(){const t=V.t,c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
+  return[['Training','Sessie','Onderdeel','Type','Vraag of opmerking','Naam','Tijd','Status','Antwoord'].join('\t')].concat(V.ovRows.map(x=>[t.titel,SES[x.ses]?sesLbl(x.ses):'',t.onderdelen[ondIdx(x.ond)]?.titel,TYPES[x.type]||x.type,x.tekst,x.naam,fmtT(x.ts),x.af?'Afgehandeld':'Open',x.antwoord].map(c).join('\t'))).join('\n')}
+
+/* ---------- acties ---------- */
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V)return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
+$('#onds').addEventListener('click',e=>{const b=e.target.closest('[data-ond]');if(b)goOnd(b.dataset.ond)});
+$('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){goOnd(g.dataset.go);return}
+  const b=e.target.closest('[data-act],[data-beg],[data-type]');if(!b||!V)return;const id=b.dataset.id,A=b.dataset.act;
+  if(b.dataset.type){V.ftype=b.dataset.type;document.querySelectorAll('#types button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.beg){const k=b.dataset.beg,did=V.sid+'~'+V.ond+'~'+me.pid,cur=V.d.begrip.find(x=>x.id===did);
+    await save(()=>cur&&cur.v===k?store.del('begrip',did):store.put('begrip',did,{tr:V.t.id,ses:V.sid,ond:V.ond,pid:me.pid,naam:me.naam,v:k,ts:now()}));return}
+  if(A==='done'){const did=V.sid+'~'+V.ond;await save(()=>isDone(V.ond)?store.del('besproken',did):store.put('besproken',did,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()}));return}
+  if(A==='live'){const hu=huidig();await save(()=>hu&&hu.ond===V.ond?store.del('huidig',V.sid):store.put('huidig',V.sid,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()}));return}
+  if(A==='copy'){clip(tsv());return}
+  const f=V.d.feedback.find(x=>x.id===id);
+  if(A==='edit'){V.edit=id;V.afh=null;V.delAsk=null;V.editTxt=f?.tekst||'';renderList()}
+  else if(A==='edCancel'){V.edit=null;renderList()}
+  else if(A==='edSave'){const v=$('#edTxt').value.trim();if(!v)return;b.disabled=true;if(await save(()=>store.patch('feedback',id,{tekst:v,gewijzigd:now()}))){V.edit=null;renderList()}else b.disabled=false}
+  else if(A==='del'){if(V.delAsk!==id){V.delAsk=id;renderList();return}V.delAsk=null;if(await save(()=>store.del('feedback',id)))toast('Verwijderd')}
+  else if(A==='afh'){V.afh=id;V.edit=null;V.afTxt=f?.antwoord||'';renderList()}
+  else if(A==='afCancel'){V.afh=null;renderList()}
+  else if(A==='afSave'){const v=$('#afTxt').value.trim();b.disabled=true;if(await save(()=>store.patch('feedback',id,{af:true,antwoord:v,afBy:me.naam,afTs:now()}))){V.afh=null;renderList()}else b.disabled=false}
+  else if(A==='reopen'){await save(()=>store.patch('feedback',id,{af:false}))}});
+$('#app').addEventListener('input',e=>{if(!V)return;if(e.target.id==='fbTxt'){V.draft[V.ond]=e.target.value;updSave()}else if(e.target.id==='edTxt')V.editTxt=e.target.value;else if(e.target.id==='afTxt')V.afTxt=e.target.value});
+$('#app').addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s&&V){V.filt[s.dataset.f]=s.value;renderOverview()}});
+async function saveFb(){const ta=$('#fbTxt'),v=ta.value.trim();if(!v||!V)return;const btn=$('#fbSave');btn.disabled=true;const o=V.ond;
+  const ok=await save(()=>store.put('feedback',uid(),{tr:V.t.id,ses:V.sid,ond:o,type:V.ftype,tekst:v,naam:me.naam,pid:me.pid,ts:now(),af:false}));
+  if(ok&&V&&V.ond===o){ta.value='';V.draft[o]='';toast('Opgeslagen')}updSave()}
+$('#fbSave').addEventListener('click',saveFb);
+$('#fbTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveFb()}});
+document.addEventListener('keydown',e=>{if(!V||$('#app').hidden||V.tab!=='training'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  const i=ondIdx(V.ond),on=V.t.onderdelen;if(e.key==='ArrowRight'&&on[i+1])goOnd(on[i+1].id);if(e.key==='ArrowLeft'&&on[i-1])goOnd(on[i-1].id)});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(V&&V.dirty&&!V.edit&&!V.afh)renderList()},0)});
+
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+  if(SES[h]&&me&&!regEdit)openSession(h);else{closeSession();if(SES[h]&&!pending)pending=h;if(SES[h])regEdit=true;renderStart()}}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body></html>
