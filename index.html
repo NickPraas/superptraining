@@ -177,9 +177,15 @@ td.nw{white-space:nowrap}
 .dl{columns:3 220px;font-size:14px;margin:8px 0 0;padding-left:18px}
 .ov{position:fixed;inset:0;background:rgba(0,30,35,.45);display:grid;place-items:center;padding:16px;z-index:20}
 .ov .card{width:min(760px,100%);display:grid;gap:10px}.ov textarea{min-height:260px;font:13px/1.4 Consolas,monospace}
+.nav a.tlink{margin-left:auto;color:var(--cy)}
+.dtabs button{text-align:left;line-height:1.3;padding:8px 16px}
+.dbar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;padding:16px 20px}.dbar .filt{flex:1 1 360px}.dbtn{display:flex;gap:10px;flex-wrap:wrap}
+.dses h2{font-size:22px}.dond{margin-top:6px}.dond .fi{margin-left:18px;padding:10px 0}.dond .brow{border-top:2px solid var(--line);padding-top:12px}
+@media(max-width:600px){.dond .fi{margin-left:0}.nav a.tlink{margin-left:0}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 18px;border-radius:4px;box-shadow:var(--sh);z-index:30;font-size:14.5px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2)}.stack td:empty{display:none}.brow{grid-template-columns:1fr auto}.brow .sbar{grid-column:1/-1;order:3}}
 </style>
+<div id="dag" class="wrap" hidden></div>
 <div id="ovl" hidden></div>
 <div id="toast" class="toast" hidden role="status"></div>
 
@@ -253,7 +259,7 @@ $('#ovl').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.ta
 if(me)me.trainer=isTrainer(me.naam);
 /* ---------- kopbalk ---------- */
 function renderHead(active){
-  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const sid=t.sessies.length===1?t.sessies[0].id:(V&&V.t.id===t.id?V.sid:t.sessies[0].id);return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('');
+  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const sid=t.sessies.length===1?t.sessies[0].id:(V&&V.t.id===t.id?V.sid:t.sessies[0].id);return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(me&&me.trainer?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
   $('#who').innerHTML=me?'<span class=av>'+esc(ini(me.naam))+'</span><span>'+esc(me.naam)+(me.trainer?' · trainer':'')+'</span><button id=whoEdit>Wijzig</button>':'';
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&!me){e.preventDefault();askReg(a.dataset.sid)}});
@@ -417,7 +423,76 @@ document.addEventListener('keydown',e=>{if(!V||$('#app').hidden||V.tab!=='traini
   const i=ondIdx(V.ond),on=V.t.onderdelen;if(e.key==='ArrowRight'&&on[i+1])goOnd(on[i+1].id);if(e.key==='ArrowLeft'&&on[i-1])goOnd(on[i-1].id)});
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(V&&V.dirty&&!V.edit&&!V.afh)renderList()},0)});
 
+/* ---------- trainersoverzicht per trainingsdag ---------- */
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const DAYS=[...new Set(ORDER.map(sid=>SES[sid].s.datum))].sort();
+let D=null;
+function closeDag(){if(!D)return;D.un.forEach(f=>{try{f()}catch(e){}});D=null}
+function defDay(){const k=LS.get('nstr-dag',null);if(DAYS.includes(k))return k;return DAYS.find(d=>d>=TODAY)||DAYS[DAYS.length-1]}
+function openDag(){closeSession();$('#start').hidden=true;$('#app').hidden=true;$('#dag').hidden=false;
+  document.title='Trainersoverzicht · AFAS-trainingen SUPERP';renderHead('__dag');if(!D)setDay(defDay());else renderDag()}
+function setDay(day){closeDag();LS.set('nstr-dag',day);
+  const sids=ORDER.filter(sid=>SES[sid].s.datum===day),trs=[...new Set(sids.map(sid=>SES[sid].t.id))];
+  const my=D={day,sids,trs,un:[],d:{},filt:{type:'',st:''},afh:null,afTxt:'',dirty:false,load:true,seen:new Set()};
+  trs.forEach(tr=>{my.d[tr]={};['feedback','begrip','deelnemers','besproken'].forEach(c=>{my.d[tr][c]=[];
+    my.un.push(store.sub(c,tr,(rows,cache)=>{if(D!==my)return;my.d[tr][c]=rows;if(!cache){my.seen.add(tr+c);if(my.seen.size===trs.length*4)my.load=false}
+      if(my.afh)my.dirty=true;else renderDag()},()=>{if(D!==my)return;my.err=true;renderDag()}))})});
+  renderDag()}
+function dRows(sid,c){const tr=SES[sid].t.id;return((D.d[tr]||{})[c]||[]).filter(x=>x.ses===sid)}
+function dFb(sid){const f=D.filt,t=SES[sid].t,oi=id=>t.onderdelen.findIndex(o=>o.id===id);
+  return dRows(sid,'feedback').filter(x=>(!f.type||x.type===f.type)&&(!f.st||(f.st==='open'?!x.af:x.af))).sort((a,b)=>oi(a.ond)-oi(b.ond)||String(a.ts).localeCompare(String(b.ts)))}
+function sesTitle(sid){const{t,s}=SES[sid];return t.titel+(s.dagdeel==='avond'?' (avond)':'')}
+function renderDag(){if(!D)return;D.dirty=false;const p=dP(D.day);
+  const allFb=D.sids.flatMap(sid=>dRows(sid,'feedback')),deel=new Set(D.sids.flatMap(sid=>dRows(sid,'deelnemers').filter(x=>!x.trainer).map(x=>x.pid)));
+  const openV=allFb.filter(x=>x.type==='vraag'&&!x.af).length,ond=D.sids.flatMap(sid=>dRows(sid,'begrip')).filter(b=>b.v==='onduidelijk').length;
+  const tabs=DAYS.map(d=>{const q=dP(d),n=ORDER.filter(sid=>SES[sid].s.datum===d).map(sid=>SES[sid].t.titel).join(' + ');
+    return`<button role="tab" data-day="${d}" aria-selected="${d===D.day}">${esc(q.kort)}<span class="small" style="display:block;font-weight:400;color:var(--ink2)">${esc(n)}</span></button>`}).join('');
+  const state=D.err?'<div class="state warn">De verbinding met de database is verbroken. Ververs de pagina.</div>':D.load&&store.mode!=='local'?'<div class="state">Gegevens laden…</div>':'';
+  const secs=D.sids.map(sid=>{const{t}=SES[sid],fb=dFb(sid),beg=dRows(sid,'begrip'),dl=dRows(sid,'deelnemers').filter(x=>!x.trainer).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
+    const bes=new Set(dRows(sid,'besproken').map(b=>b.ond)),total=dRows(sid,'feedback').length;
+    const per=t.onderdelen.map((o,i)=>{const r=beg.filter(b=>b.ond===o.id),n=r.length,c=k=>r.filter(b=>b.v===k).length,items=fb.filter(x=>x.ond===o.id);
+      return`<div class="dond"><div class="brow"><span><b>${i+1}. ${esc(o.titel)}</b>${bes.has(o.id)?' <span class="chip ok">✓ besproken</span>':''}</span><div class="sbar">${n?BEG.map(([k,,col])=>'<i style="width:'+(c(k)/n*100)+'%;background:'+col+'"></i>').join(''):''}</div><span class="small muted" style="white-space:nowrap">${n?BEG.map(([k])=>c(k)).join(' / '):'geen scores'}</span></div>
+      ${items.map(x=>`<div class="fi${x.af?' done':''}"><div class="fh"><span class="chip t-${esc(x.type)}">${esc(TYPES[x.type]||x.type)}</span><b>${esc(x.naam)}</b><span class="small muted">${esc(fmtT(x.ts))}</span>${x.af?'<span class="chip ok">Afgehandeld</span>':'<span class="chip">Open</span>'}</div>
+        <p class="pre">${esc(x.tekst)}</p>${x.antwoord&&D.afh!==x.id?'<div class="ans"><span class="label">Antwoord'+(x.afBy?' van '+esc(x.afBy):'')+'</span><p class="pre" style="margin:2px 0 0">'+esc(x.antwoord)+'</p></div>':''}
+        ${D.afh===x.id?`<div class="ed"><label class="label" for="dAf">Antwoord of afspraak (optioneel)</label><textarea id="dAf" maxlength="4000"></textarea><div><button class="btn pri" data-da="afSave" data-id="${esc(x.id)}">Markeer als afgehandeld</button><button class="btn sec" data-da="afCancel">Annuleren</button></div></div>`
+          :`<div class="fa">${x.af?`<button class="btn lnk" data-da="reopen" data-id="${esc(x.id)}">Heropenen</button>`:`<button class="btn lnk" data-da="afh" data-id="${esc(x.id)}">Afhandelen</button>`}<a class="btn lnk" href="#${esc(sid)}" data-ond="${esc(o.id)}">Naar onderdeel</a></div>`}</div>`).join('')}</div>`}).join('');
+    return`<section class="card dses"><div class="lh"><h2>${esc(sesTitle(sid))}</h2><a class="btn sec" href="#${esc(sid)}">Open training</a></div>
+      <p class="muted">${pl(dl.length,'deelnemer','deelnemers')} · ${pl(total,'vraag of opmerking','vragen en opmerkingen')} · ${bes.size} van ${t.onderdelen.length} onderdelen besproken</p>
+      <div class="legend">${BEG.map(([,l,c])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('')}</div>${per}
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:500;color:var(--h)">Deelnemers (${dl.length})</summary>${dl.length?'<ul class="dl">'+dl.map(x=>'<li>'+esc(x.naam)+(x.afd?' <span class="muted">· '+esc(x.afd)+'</span>':'')+'</li>').join('')+'</ul>':'<p class="muted">Nog niemand geregistreerd.</p>'}</details></section>`}).join('');
+  $('#dag').innerHTML=`<div class="start"><h1>Trainersoverzicht</h1><p class="greet">Alle feedback van een trainingsdag bij elkaar: ${esc(p.wd)} ${p.dag} ${esc(p.mnd)}.</p>
+    <div class="tabs dtabs" role="tablist">${tabs}</div>${state}
+    <div class="kpis" style="margin-bottom:18px"><div class="card kpi"><b>${deel.size}</b><span>${deel.size===1?'deelnemer':'deelnemers'}</span></div><div class="card kpi"><b>${allFb.length}</b><span>${allFb.length===1?'vraag of opmerking':'vragen en opmerkingen'}</span></div><div class="card kpi"><b>${openV}</b><span>open vragen</span></div><div class="card kpi"><b>${ond}</b><span>keer "onduidelijk" gekozen</span></div></div>
+    <div class="card dbar"><div class="filt" style="margin:0"><label>Type<select data-df="type"><option value="">Alle typen</option>${Object.entries(TYPES).map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')}</select></label>
+      <label>Status<select data-df="st"><option value="">Alles</option><option value="open">Open</option><option value="af">Afgehandeld</option></select></label></div>
+      <div class="dbtn"><button class="btn sec" data-da="xls">Kopieer voor Excel</button><button class="btn pri" data-da="verslag">Kopieer als verslag</button></div></div>
+    <div class="col" style="margin-top:18px">${secs||'<p class="muted">Geen sessies op deze dag.</p>'}</div></div>`;
+  document.querySelectorAll('#dag select[data-df]').forEach(s=>s.value=D.filt[s.dataset.df]);
+  const af=$('#dAf');if(af){af.value=D.afTxt;af.focus()}}
+function dagXls(){const c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');const L=[['Datum','Training','Onderdeel','Type','Vraag of opmerking','Naam','Tijd','Status','Antwoord'].join('\t')];
+  D.sids.forEach(sid=>{const t=SES[sid].t;dFb(sid).forEach(x=>{const o=t.onderdelen.find(o=>o.id===x.ond);L.push([sesLbl(sid),sesTitle(sid),o?o.titel:'',TYPES[x.type]||x.type,x.tekst,x.naam,fmtT(x.ts),x.af?'Afgehandeld':'Open',x.antwoord].map(c).join('\t'))})});return L.join('\n')}
+function dagVerslag(){const p=dP(D.day),L=['Trainingsdag '+p.wd+' '+p.dag+' '+p.mnd,''];
+  D.sids.forEach(sid=>{const t=SES[sid].t,fb=dFb(sid),beg=dRows(sid,'begrip'),dl=dRows(sid,'deelnemers').filter(x=>!x.trainer);
+    L.push(sesTitle(sid).toUpperCase(),pl(dl.length,'deelnemer','deelnemers')+(dl.length?': '+dl.map(x=>x.naam).sort((a,b)=>a.localeCompare(b,'nl')).join(', '):''),'');
+    t.onderdelen.forEach((o,i)=>{const r=beg.filter(b=>b.ond===o.id),items=fb.filter(x=>x.ond===o.id);if(!r.length&&!items.length)return;
+      L.push((i+1)+'. '+o.titel);if(r.length)L.push('   Helderheid: '+BEG.map(([k,l])=>l.toLowerCase()+' '+r.filter(b=>b.v===k).length).join(', '));
+      items.forEach(x=>{L.push('   - '+(TYPES[x.type]||x.type)+' ('+x.naam+'): '+String(x.tekst).replace(/\s*\n\s*/g,' ')+(x.af?' [afgehandeld]':' [open]'));if(x.antwoord)L.push('     Antwoord: '+String(x.antwoord).replace(/\s*\n\s*/g,' '))});L.push('')});
+    if(!fb.length&&!beg.length)L.push('Nog geen feedback.','')});
+  return L.join('\n').trim()}
+$('#dag').addEventListener('click',async e=>{if(!D)return;const t=e.target.closest('[data-day]');if(t){setDay(t.dataset.day);return}
+  const a=e.target.closest('a[data-ond]');if(a){LS.set('nstr-pos-'+a.getAttribute('href').slice(1),a.dataset.ond);return}
+  const b=e.target.closest('[data-da]');if(!b)return;const A=b.dataset.da,id=b.dataset.id,f=D.sids.flatMap(sid=>dRows(sid,'feedback')).find(x=>x.id===id);
+  if(A==='xls')clip(dagXls());else if(A==='verslag')clip(dagVerslag());
+  else if(A==='afh'){D.afh=id;D.afTxt=f?.antwoord||'';renderDag()}
+  else if(A==='afCancel'){D.afh=null;renderDag()}
+  else if(A==='afSave'){b.disabled=true;if(await save(()=>store.patch('feedback',id,{af:true,antwoord:$('#dAf').value.trim(),afBy:me.naam,afTs:now()}))){D.afh=null;renderDag()}else b.disabled=false}
+  else if(A==='reopen')await save(()=>store.patch('feedback',id,{af:false}))});
+$('#dag').addEventListener('input',e=>{if(D&&e.target.id==='dAf')D.afTxt=e.target.value});
+$('#dag').addEventListener('change',e=>{const s=e.target.closest('select[data-df]');if(s&&D){D.filt[s.dataset.df]=s.value;renderDag()}});
+
 function route(){const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='trainer'&&me&&me.trainer&&!regEdit){openDag();return}
+  $('#dag').hidden=true;closeDag();
   if(SES[h]&&me&&!regEdit)openSession(h);else{closeSession();if(SES[h]&&!pending)pending=h;if(SES[h])regEdit=true;renderStart()}}
 addEventListener('hashchange',route);route();
 }
