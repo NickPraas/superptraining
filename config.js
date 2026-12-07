@@ -14,7 +14,7 @@ window.TRAINING_CONFIG = {
     {
       "id": "finance",
       "titel": "Finance",
-      "doelgroep": "Voor de financiële administratie",
+      "doelgroep": "Voor de financiële administratie, 10:00 tot 15:00",
       "concept": false,
       "sessies": [
         {
@@ -25,246 +25,337 @@ window.TRAINING_CONFIG = {
       ],
       "onderdelen": [
         {
-          "id": "f1",
-          "titel": "Werken in Profit: administraties en dagboeken",
+          "id": "f01",
+          "titel": "Wat er verandert voor finance",
+          "duur": 10,
+          "intro": "10:00 · Omzet en inkoop uit Flex komen straks automatisch in het grootboek. Finance boekt daardoor minder zelf, maar moet beter begrijpen wat het systeem boekt.",
+          "punten": [
+            "Nu: rapporteren via financiële mutaties en een vertaaltabel in Excel; straks: één omgeving en één rekeningschema voor alle labels",
+            "Intercompany op regie gaat automatisch; vaste doorbelastingen lopen via abonnementen",
+            "Marge per medewerker komt direct uit de verbijzondering",
+            "Doelen van vandaag: elke boeking herleiden, correcties volgen en maandelijks controleren"
+          ],
+          "tip": "De automatisering werkt alleen als de bron klopt. Een verkeerd item of een ontbrekende kostenplaats komt direct in het grootboek terecht."
+        },
+        {
+          "id": "f02",
+          "titel": "Eén omgeving, meerdere administraties",
+          "duur": 10,
+          "intro": "Alle administraties delen dezelfde inrichting: grootboekschema, items en integratierekeningen.",
+          "punten": [
+            "Werkmaatschappijen: SUPERP TC, SynTouch, Interdobs (Powerdobs is gefuseerd) en Blueberry ICT",
+            "Holdings: SUPERP Holdco, TTM Topco en Syngroup",
+            "Eliminatieadministraties 11 en 12 zijn alleen voor de consolidatie, met de administratiesets Holdco en Topco",
+            "Btw: fiscale eenheid met Holdco als hoofdadministratie en SUPERP TC als subadministratie, maandaangifte"
+          ]
+        },
+        {
+          "id": "f03",
+          "titel": "Rekeningschema en integratierekeningen",
           "duur": 15,
-          "intro": "In Profit werk je altijd in één administratie tegelijk. Eerst de basis: welke administratie open staat, welke dagboeken er zijn en hoe je een journaalpost terugvindt.",
+          "intro": "Eén rekeningschema voor alle labels, gebaseerd op de AFAS-template. De integratierekeningen bepalen op welke rekening een boeking uit Flex landt.",
           "punten": [
-            "Controleer in de statusbalk welke administratie open staat en wissel waar nodig van administratie",
-            "Zeven administraties: SUPERP TC, Interdobs, Powerdobs, SynTouch, Blueberry ICT, SUPERP Holdco en TTM Topco",
-            "Naast de standaarddagboeken zijn er intercompany-dagboeken (inkoop en verkoop) en intercompany handmatig (inkoop en verkoop)",
-            "Het memoriaal kent geen beoordeling via een workflow",
-            "Een journaalpost terugvinden via het dagboek of de grootboekrekening"
+            "Omzet: 8000 eigen personeel, 8010 eigen personeel IC, 8100 inhuur, 8101 kickbackfee, 8110 inhuur IC, 8200 fixed fee, 8300 licenties",
+            "Inkoop: 7100 inhuur, 7110 inhuur IC",
+            "Balans: 3300, 3310 en 3400 (de tussenrekeningen), 1500 btw te vorderen, 1510 btw te betalen",
+            "Een integratierekening bestaat uit boekingssoort, omschrijving en grootboekrekening",
+            "Welke omschrijving geldt, volgt uit de integratiegroep van het item of de kostensoort"
           ],
-          "afas": [
-            "Financieel / Grootboek / Dagboek",
-            "Financieel / Grootboek / Grootboekrekening"
-          ],
-          "tip": "Een boeking in de verkeerde administratie komt ook in de verkeerde btw-aangifte terecht. Kijk dus eerst naar de statusbalk voordat je boekt."
+          "tip": "Een verkeerd item op een plaatsing geeft direct een verkeerde omzetrekening. Let de eerste maanden extra op de rekeningkeuze: het schema is voor iedereen nieuw."
         },
         {
-          "id": "f2",
-          "titel": "Inkoopfacturen boeken vanuit de e-factuurweergave",
-          "duur": 25,
-          "intro": "Inkoopfacturen komen per administratie binnen via een eigen mailadres. Scan & herken leest de pdf uit en maakt er een e-factuur van. Jij controleert de herkende gegevens in Profit en boekt de factuur; daarna start de workflow inkoopfactuur in InSite.",
-          "punten": [
-            "De weergave Openstaande e-facturen en de statussen: nieuw, onbekende crediteur, dubbel ontvangen, verwerkt",
-            "Herkende crediteur, factuurnummer en bedragen controleren tegen de pdf",
-            "Onbekende crediteur: eerst de inkooprelatie aanmaken, dan de crediteur opnieuw laten bepalen",
-            "Boeken via de actie Boeken journaalpost: grootboekrekening, btw-code en kostenplaats (as 1)",
-            "Na het boeken start de workflow; de beoordeling zelf gebeurt in InSite",
-            "Nog niet definitief: de mailadressen per administratie en het MUBL-profiel"
-          ],
-          "afas": [
-            "Financieel / Crediteur / E-factuur"
-          ],
-          "tip": "Herkent Scan & herken een veld niet goed, geef dan in de eigenschappen van de e-factuur aan waar het op de pdf staat. Profit gebruikt dat bij volgende facturen van dezelfde crediteur."
-        },
-        {
-          "id": "f3",
-          "titel": "Procuratie: hoe je codering de beoordelaar bepaalt",
+          "id": "f04",
+          "titel": "Vier verbijzonderingsassen",
           "duur": 15,
-          "intro": "Wie een inkoopfactuur beoordeelt, volgt uit het procuratieschema. Profit kijkt daarvoor naar de kostenplaats (as 1) en de grootboekrekening die je bij het boeken invult.",
+          "intro": "De grootboekrekening bepaalt per as of er verbijzonderd moet worden. Een omzetrekening vraagt dus andere assen dan een kostenrekening.",
           "punten": [
-            "Grondslag voor de beoordelaar: kostenplaats (as 1) en grootboekrekening",
-            "Grensbedragen: tot 250 euro, tot 750 euro en boven 750 euro",
-            "Een verkeerde kostenplaats of rekening levert een verkeerde beoordelaar op",
-            "Het vier-ogenprincipe: als budgethouder en beoordelaar dezelfde persoon zijn, volgt een extra beoordeling",
-            "Casus: één leasefactuur met meerdere budgethouders"
+            "As 1 Cost center / Profit center: omzet, kosten en loonkosten, de basis voor sturing op Craft",
+            "As 2 Direct / Indirect: kosten en loonkosten",
+            "As 3 Medewerker: omzet, kosten en loonkosten, voor de marge per medewerker",
+            "As 4 NEN / Niet-NEN: omzet"
           ],
           "afas": [
-            "Financieel / Crediteur / E-factuur"
+            "Financieel / Verbijzondering / Verbijzondering per as"
           ],
-          "tip": "Het volledige procuratieschema staat in de bijlage bij de SIMPLR-taak. Controleer vóór de training of de aangepaste volgorde van de workflow live staat."
+          "tip": "De kostenplaats per medewerker moet bestaan vóór de eerste boeking, ook voor een losse inkoopfactuur zoals lease. Voor de controle is er een kostenplaatscontrole-dashboard."
         },
         {
-          "id": "f4",
-          "titel": "Crediteuren betalen met een betaalopdracht",
-          "duur": 20,
-          "intro": "Met een betaalopdracht selecteer je de openstaande inkoopfacturen die betaald moeten worden. Via de bankkoppeling gaat de opdracht naar de bank, waar je hem alleen nog signeert.",
+          "id": "f05",
+          "titel": "Dagboeken en perioden",
+          "duur": 10,
+          "intro": "Aan de dagboekcode zie je in de financiële mutaties direct uit welk proces een boeking komt.",
           "punten": [
-            "Nieuwe betaalopdracht: bankrekening kiezen, peildatum en betaalwijze controleren",
-            "De facturen in de opdracht nalopen en uitsluiten wat niet mee mag",
-            "Verwerken betaalopdracht: de opdracht wordt definitief en gaat via de bankkoppeling naar de bank",
-            "Signeren in internetbankieren",
-            "Factuur komt niet mee: controleer de peildatum, de betaalwijze van de crediteur en of de factuur al in een andere opdracht zit",
-            "Voert de bank de opdracht niet uit, dan storneer je de opdracht"
+            "Standaard per administratie: verkoop, inkoop, bank en memoriaal; het memoriaal heeft geen beoordelingsworkflow",
+            "Automatische en handmatige IC-facturen hebben elk een eigen dagboek",
+            "Voorbeeld: dagboek 71 Verkoopboek projecten bij de kickbackfee",
+            "Periode blokkeren kan op drie niveaus: dagboek, administratie en de hele omgeving"
           ],
           "afas": [
-            "Financieel / Crediteur / Betaalopdracht",
-            "Financieel / Crediteur / Crediteur"
-          ],
-          "tip": "Een factuur van een crediteur met een nog niet beoordeelde bankrekening gaat niet mee in de betaalopdracht. Laat nieuwe bankrekeningen dus op tijd beoordelen."
+            "Financieel / Grootboek / Dagboek"
+          ]
         },
         {
-          "id": "f5",
-          "titel": "Bankafschriften verwerken en afletteren",
-          "duur": 25,
-          "intro": "Via de bankkoppeling met Rabobank, ING en ABN AMRO komen de afschriften automatisch in Profit. Profit lettert zoveel mogelijk zelf af tegen openstaande posten; de rest verwerk je handmatig.",
-          "punten": [
-            "Bankafschriften ophalen en openen",
-            "Automatisch verwerken: Profit koppelt regels aan openstaande posten van debiteuren en crediteuren of aan een grootboekrekening",
-            "Niet-herkende regels handmatig afletteren",
-            "Betalingen lopen via de tussenrekening Betalingen onderweg; die hoort na verwerking op nul te staan",
-            "Terugbetalingen aan debiteuren worden handmatig via de bank verwerkt",
-            "Geen afschrift binnen: controleer de communicatieservice"
-          ],
-          "afas": [
-            "Financieel / Boeken / Bankafschrift",
-            "Algemeen / Communicatieservice / Verzenden en ontvangen"
-          ],
-          "tip": "De spaarrekeningen bij ING hebben geen eigen IBAN en zijn nog niet ingericht. Daar loopt nog een uitzoekpunt."
-        },
-        {
-          "id": "f6",
-          "titel": "Verkoopfacturen, creditfacturen en debiteuren",
-          "duur": 20,
-          "intro": "Facturen voor uren en declaraties komen uit Flex en worden automatisch gejournaliseerd. Financieel bewaakt de openstaande posten en handelt af wat buiten Flex om gaat.",
-          "punten": [
-            "Waar de facturen uit Flex in Financieel terechtkomen",
-            "Handmatige facturen, bijvoorbeeld voor licenties of de verkoop van een auto uit de activa",
-            "Een creditfactuur tegen de oorspronkelijke factuur afletteren via een memoriaal",
-            "Openstaande posten van debiteuren raadplegen",
-            "Terugbetalen aan een debiteur gaat handmatig via de bank"
-          ],
-          "afas": [
-            "Financieel / Debiteur / Overzicht / Openstaande posten",
-            "Financieel / Boeken / Dagboek"
-          ],
-          "tip": "Voor het factureren van licenties zijn nog geen artikelen aangemaakt (bevinding van 17 november). Die journalisering is dus nog niet getest."
-        },
-        {
-          "id": "f7",
-          "titel": "Memoriaal, rekening-courant en intercompany",
-          "duur": 25,
-          "intro": "Wat niet in een inkoop-, verkoop- of bankboek past, boek je in het memoriaal. Met zeven administraties boek je daarnaast regelmatig tussen administraties: via rekening-courant of via intercompany.",
-          "punten": [
-            "Memoriaal boeken: per journaalpost moeten debet en credit in evenwicht zijn",
-            "Rekening-courant: een factuur in de ene administratie boeken met de kostenregel in de andere, via het subboekingsscherm",
-            "De bijlage van zo'n factuur is alleen zichtbaar in de administratie waar de factuur geboekt is",
-            "De rekening-courantsaldi van twee administraties moeten tegen elkaar wegvallen",
-            "Intercompany-facturen uit Flex komen in de intercompany-dagboeken; controleer of ze op de juiste rekening landen",
-            "Nog open: de journalisering bij inhuur van een zzp'er via een andere administratie (agendapunt stuurgroep)"
-          ],
-          "afas": [
-            "Financieel / Boeken / Dagboek"
-          ],
-          "tip": "Er zijn geen nieuwe rekening-courantverhoudingen nodig: de standaardverhoudingen tussen de administraties worden gebruikt, met grootboekrekeningen per administratie."
-        },
-        {
-          "id": "f8",
-          "titel": "Verbijzondering en rapportage",
-          "duur": 20,
-          "intro": "Sturing gebeurt vooral per Craft, met daaronder een kostenplaats per medewerker. Daarvoor moeten de verbijzonderingsassen bij het boeken goed gevuld zijn.",
-          "punten": [
-            "De vier assen: 1 Cost Center/Profit Center, 2 Direct/Indirect, 3 Medewerker, 4 NEN/Niet-NEN",
-            "Bij het boeken van kosten en omzet altijd as 1 invullen",
-            "Saldi per as raadplegen en doorklikken naar de mutaties",
-            "Rapporten zoals de verbijzonderde kolommenbalans en het verbijzonderd exploitatieoverzicht",
-            "Kolommenbalans voor één administratie, alle administraties of een administratieset"
-          ],
-          "afas": [
-            "Financieel / Verbijzondering / Verbijzondering per as",
-            "Financieel / Verbijzondering / Code verbijzondering",
-            "Financieel / Grootboek / Overzicht / Kolommenbalans",
-            "Financieel / Uitvoer / Rapport"
-          ],
-          "tip": "Nog open uit de test: per administratie staat het aantal assen op 2, en bij journaliseren vanuit Flex wordt nu alleen as 1 gevuld. Benoem dit als aandachtspunt voor de eerste maandrapportage."
-        },
-        {
-          "id": "f9",
-          "titel": "Vaste activa",
+          "id": "f06",
+          "titel": "Drie boekmomenten en drie tussenrekeningen",
           "duur": 15,
-          "intro": "Activa leg je vast in de juiste activagroep. Profit berekent de commerciële afschrijving en journaliseert die per periode, verdicht per activagroep.",
+          "intro": "11:00 · Boekingsgangen. Elke stroom uit Flex boekt op dezelfde drie momenten, met drie tussenrekeningen als spil van de maandcontrole.",
           "punten": [
-            "Activagroepen: Verbouwingen, Inventaris, Computerapparatuur, Vervoermiddelen en Goodwill",
-            "Een actief toevoegen met aanschafwaarde, begindatum en looptijd",
-            "Afschrijvingen journaliseren per periode",
-            "Een actief verkopen of buiten gebruik stellen"
+            "Moment 1, declaratie goedgekeurd: omzet naar 3300 en de omzetrekening; bij inhuur ook 7100 en 3400",
+            "Moment 2, verkoopfactuur gejournaliseerd: debiteur ontstaat, 3300 wordt afgeboekt, btw naar 1510",
+            "Moment 3, selfbilling-factuur: crediteur ontstaat, 3400 wordt afgeboekt, btw naar 1500",
+            "3300 Nog te factureren omzet: loopt naar nul als alles gefactureerd is",
+            "3310 Nog te factureren termijnen: voortgang min gefactureerde termijnen per project; credit is vooruit gefactureerd",
+            "3400 Nog te factureren inkoopdeclaraties: loopt naar nul na inkoop genereren"
           ],
-          "afas": [
-            "Financieel / Vaste activa / Actief",
-            "Financieel / Vaste activa / Activagroep",
-            "Financieel / Vaste activa / Journaliseren"
+          "tip": "De omzet staat in de periode van goedkeuring, niet in de periode van facturatie. Een saldo op een tussenrekening is normaal, zolang je het kunt verklaren."
+        },
+        {
+          "id": "f07",
+          "titel": "Stroom 1 · Regie eigen personeel",
+          "duur": 10,
+          "intro": "De basisstroom: 40 uur à € 120 bij een externe klant. Alle andere stromen zijn hier een variatie op.",
+          "punten": [
+            "Declaratie goedgekeurd: D 3300 € 4.800 / C 8000 € 4.800",
+            "Verkoopfactuur: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
+            "Verbijzondering: cost center en medewerker komen van de medewerker; NEN of niet-NEN volgt uit de plaatsing",
+            "Na facturatie staat 3300 voor deze declaratie weer op nul"
+          ]
+        },
+        {
+          "id": "f08",
+          "titel": "Stroom 2 · Regie zzp met selfbilling",
+          "duur": 15,
+          "intro": "Verkoop € 120 en inkoop € 90 per uur, 40 uur. Verkoop en inkoop ontstaan los van elkaar uit dezelfde declaratieregels.",
+          "punten": [
+            "Declaratie goedgekeurd: D 3300 / C 8100 € 4.800 en D 7100 / C 3400 € 3.600",
+            "Verkoopfactuur: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
+            "Selfbilling-factuur: D 3400 € 3.600 en D 1500 € 756 / C crediteur € 4.356",
+            "De marge van € 1.200 (8100 min 7100) staat al bij goedkeuring in het grootboek"
           ],
-          "tip": "Voeg je een actief toe met een begindatum in een geblokkeerde periode, dan maakt Profit een inhaalafschrijving in de eerste open periode."
+          "tip": "Omdat de inkoopkosten al bij goedkeuring via 3400 worden geboekt, klopt de marge in de periode zelf, ook als de selfbilling-factuur later volgt."
+        },
+        {
+          "id": "f09",
+          "titel": "Stroom 3 · Intercompany",
+          "duur": 15,
+          "intro": "Een medewerker van SUPERP werkt op een project van SynTouch. De IC-facturen ontstaan automatisch zodra de medewerker bij een andere bv in dienst is dan de bv die factureert.",
+          "punten": [
+            "SynTouch, goedkeuring: D 3300 / C 8010 € 4.800",
+            "SynTouch, factuur aan de klant: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
+            "SynTouch, IC-inkoopfactuur: D 7110 € 4.800 en D 1500 € 1.008 / C crediteur SUPERP € 5.808",
+            "SUPERP, IC-verkoopfactuur: D debiteur SynTouch € 5.808 / C 8010 € 4.800 / C 1510 € 1.008",
+            "Het IC-tarief is gelijk aan het verkooptarief: de marge komt bij de werkgever",
+            "Bij een zzp'er via intercompany komt de IC-opbrengst op 8110"
+          ]
         },
         {
           "id": "f10",
-          "titel": "Btw- en icp-aangifte",
+          "titel": "Opdracht 1 · Herleid een journaalpost",
           "duur": 20,
-          "intro": "De btw-aangifte maak je in Profit en verstuur je ook vanuit Profit naar de Belastingdienst. Holdco en SUPERP TC doen als fiscale eenheid maandelijks aangifte, de andere administraties per kwartaal.",
+          "intro": "15 minuten in de testomgeving, daarna klassikaal één voorbeeld per stroom bespreken.",
           "punten": [
-            "Aangiften in chronologische volgorde aanmaken",
-            "De aangifte controleren tegen de btw-rekeningen",
-            "Definitief maken, klaarzetten en verzenden",
-            "De status volgen: rood is afgekeurd, groen is ontvangen",
-            "Bij de aangifte maakt Profit automatisch een openstaande post voor de Belastingdienst aan",
-            "De icp-aangifte loopt in hetzelfde tijdvak mee"
+            "Open de financiële mutaties en kies een journaalpost van een verkoopfactuur",
+            "Open via de mutatie de factuur en bekijk de onderliggende declaratie",
+            "Zoek de journaalpost van de goedkeuring van diezelfde declaratie",
+            "Verklaar per regel: rekening, bedrag en verbijzondering"
           ],
-          "afas": [
-            "Financieel / Btw/icp / Btw/icp-aangifte",
-            "Financieel / Beheer / Instellingen administratie"
-          ],
-          "tip": "Verzenden lukt pas als het communicatieprofiel (CIS) is ingericht. Dat staat nog open."
+          "tip": "Resultaat: per regel weet je uit welke stap hij komt, en 3300 sluit voor deze declaratie. Gebruik een regie-, zzp- of IC-voorbeeld."
         },
         {
           "id": "f11",
-          "titel": "Loonjournaalpost controleren",
-          "duur": 10,
-          "intro": "Na elke salarisverwerking komt de loonjournaalpost per werkgever in Financieel. Financieel controleert of alles op de juiste rekeningen en kostenplaatsen landt.",
+          "titel": "Stroom 4 · Fixed price",
+          "duur": 15,
+          "intro": "12:45 · Na de lunch. Bij fixed price wordt omzet geboekt op voortgang en gefactureerd op termijn.",
           "punten": [
-            "Waar de loonjournaalpost in Financieel terechtkomt",
-            "Controleren of de looncomponenten op de juiste grootboekrekeningen landen",
-            "Aansluiten met de salarisbetaling via de bank",
-            "Ontbrekende rekeningen melden: na de schaduwverloning volgt een laatste controle"
+            "Maandelijks wordt de voortgang uit de nacalculatie geïmporteerd: D 3310 / C 8200 per medewerker",
+            "Termijnfactuur, voorbeeld Roba Metals: D debiteur € 30.250 / C 3310 € 25.000 / C 1510 € 5.250",
+            "Per project controleren: het projectnummer staat in een vrij veld",
+            "Omzet en termijnen samen mogen niet boven de aanneemsom uitkomen",
+            "Intercompany gaat hier niet automatisch: die IC-factuur maak je als handmatige factuur"
           ],
-          "afas": [
-            "Financieel / Grootboek / Dagboek",
-            "Financieel / Grootboek / Grootboekrekening"
-          ],
-          "tip": "De journaalstructuur is ingericht. Na de schaduwverloning in december wordt gecontroleerd of de journaalposten kloppen."
+          "tip": "De import is maandelijks handwerk. Leg het vast in een werkinstructie en beleg het bij meer dan één persoon."
         },
         {
           "id": "f12",
-          "titel": "Periode afsluiten",
-          "duur": 20,
-          "intro": "Aan het eind van een periode controleer je de administratie met de Finance Auditor en blokkeer je de periode, zodat er niet meer in geboekt kan worden.",
+          "titel": "Stroom 5 · Handmatige factuur",
+          "duur": 10,
+          "intro": "Voor alles wat los staat van uren: licenties, los doorbelasten van uren of kosten, en handmatige intercompany zoals bij fixed price.",
           "punten": [
-            "Resultaten van de Finance Auditor bekijken en de meldingen opvolgen",
-            "Afspreken wie de controle periodiek uitvoert",
-            "Periode blokkeren op drie niveaus: periodetabel (hele omgeving), administratie of dagboek",
-            "Deblokkeren door een bevoegde gebruiker",
-            "Consolidatie volgt later: administratiesets voor Holdco en Topco met de eliminatieadministraties 11 en 12"
-          ],
-          "afas": [
-            "Financieel / Finance Auditor / Resultaat",
-            "Financieel / Beheer / Instellingen administratie",
-            "Financieel / Grootboek / Dagboek",
-            "Algemeen / Inrichting / Periode-instellingen / Periodetabel"
-          ],
-          "tip": "Een periode blokkeren in de periodetabel geldt voor alle administraties tegelijk. Blokkeer per administratie als je één administratie eerder wilt afsluiten."
+            "Licentiefactuur: D debiteur € 151.250 / C 8300 € 125.000 / C 1510 € 26.250",
+            "De omzetrekening volgt uit de kostensoort op de regel, via de integratiegroep",
+            "Het cost center vul je op de regel",
+            "Bespreekpunt: hoe verdelen we licentie-omzet over de looptijd?"
+          ]
         },
         {
           "id": "f13",
-          "titel": "De eerste maand: overgang per 1 januari",
-          "duur": 10,
-          "intro": "De beginbalans per 1 januari 2027 komt via de conversie in Profit. Eén ding vraagt in januari extra aandacht: de uren van december worden pas in januari gefactureerd.",
+          "titel": "Stroom 6 · Kickbackfee",
+          "duur": 5,
+          "intro": "De kickbackfee heeft een eigen omzetrekening en telt mee in de marge per medewerker.",
           "punten": [
-            "De beginbalans komt uit de conversie; controleer de saldibalans en de openstaande posten tegen de oude administratie",
-            "Het onderhanden werk van december staat in de beginbalans",
-            "Facturen over december-uren boek je in januari als journaalpost, met de onderhanden-werkrekening als tegenrekening",
-            "Vóór livegang nog af: bankkoppeling, CIS-profiel, MUBL-profiel en het grootboek voor payroll"
+            "Rekening 8101 Omzet inhuur kickback fee, via boekingssoort Omzet",
+            "Voorbeeld: D debiteur € 605 / C 8101 € 500 / C 1510 € 105",
+            "Verbijzondering op medewerker is gevuld",
+            "Herkennen: dagboek 71 Verkoopboek projecten, omschrijving begint met [pro]"
+          ],
+          "tip": "De kickbackfee wordt niet ingekocht, maar hoort wel in de kosten mee te tellen. In rapportages wordt die nu nog weleens vergeten."
+        },
+        {
+          "id": "f14",
+          "titel": "Stroom 7 · Reversed billing en brokers",
+          "duur": 10,
+          "intro": "Bij brokers geldt: eerst vergelijken, dan factureren. Een verschil los je op vóór de factuur, zonder creditnota.",
+          "punten": [
+            "Uren goedgekeurd: omzet op 3300, zoals bij regie",
+            "Declaratiefactuurvoorstel: pro-forma, nog geen boeking; vergelijken met de factuur van de broker",
+            "Pas na akkoord de factuur maken (niet verstrekt)",
+            "De verkooprelatie op de klantovereenkomst is de broker; de organisatie is de eindklant"
+          ],
+          "tip": "AFAS signaleert een verschil niet zelf. Gebeurt de vergelijking niet, dan blijft een te lage brokerfactuur onopgemerkt."
+        },
+        {
+          "id": "f15",
+          "titel": "Correcties: route en creditering",
+          "duur": 10,
+          "intro": "13:25 · Correcties. Welke route je neemt, hangt af van de status van de declaratie. SUPERP crediteert volledig.",
+          "punten": [
+            "Nog niet goedgekeurd: declaratie wijzigen of afkeuren naar de medewerker",
+            "Goedgekeurd, nog niet gefactureerd: goedkeuren ongedaan maken, wijzigen, opnieuw goedkeuren",
+            "Gefactureerd of omzet gejournaliseerd: corrigeren, er ontstaat een correctiedeclaratie (hier ontstaan nieuwe boekingen)",
+            "Tarief of plaatsing gewijzigd met terugwerkende kracht: correctievoorstel",
+            "Methode SUPERP: volledige creditfactuur plus een nieuwe debetfactuur, zodat de klant een complete, juiste factuur krijgt"
+          ],
+          "tip": "Is de declaratie al geaccordeerd voor payroll, dan raakt de correctie ook de verloning. Stem dit af met de salarisadministratie."
+        },
+        {
+          "id": "f16",
+          "titel": "Correcties in het grootboek en per stroom",
+          "duur": 15,
+          "intro": "Voorbeeld: 40 uur à € 120 gefactureerd (€ 4.800), het moet 32 uur zijn (€ 3.840).",
+          "punten": [
+            "Correctiedeclaratie, oude regel terug: D 8000 / C 3300 € 4.800; nieuwe regel: D 3300 / C 8000 € 3.840",
+            "Creditfactuur: D 3300 € 4.800 en D 1510 € 1.008 / C debiteur € 5.808",
+            "Nieuwe factuur: D debiteur € 4.646,40 / C 3300 € 3.840 / C 1510 € 806,40",
+            "De omzetcorrectie valt in de periode waarin de correctie is goedgekeurd",
+            "Regie en zzp: correctiedeclaratie; bij zzp ook de selfbilling-inkoop corrigeren zodat 3400 sluit",
+            "Intercompany: de IC-factuur volgt de verkoopcorrectie; controleer beide administraties",
+            "Fixed price: verwerken in de volgende import op 3310; handmatig en kickbackfee: creditfactuur op de handmatige factuur"
+          ],
+          "tip": "De backoffice handelt de correctie af (corrigeren, goedkeuren, factureren, inkoop genereren, journaliseren). Daarna controleert finance of 3300 en 3400 weer op nul staan."
+        },
+        {
+          "id": "f17",
+          "titel": "Opdracht 2 · Volg een correctie",
+          "duur": 10,
+          "intro": "10 minuten in de testomgeving, met een correctie die vooraf is klaargezet.",
+          "punten": [
+            "Zoek de creditfactuur en de nieuwe factuur van een gecorrigeerde declaratie",
+            "Zoek de journaalpost van de correctiedeclaratie",
+            "Tel 3300 op voor deze declaratie: van de eerste goedkeuring tot de nieuwe factuur"
+          ],
+          "tip": "Resultaat: 3300 sluit op nul en de omzet is gelijk aan het nieuwe bedrag."
+        },
+        {
+          "id": "f18",
+          "titel": "Inkooprelaties en bankrekeningen",
+          "duur": 10,
+          "intro": "14:00 · Inkoopkant. Nieuwe crediteuren en bankrekeningen worden altijd door een tweede persoon beoordeeld.",
+          "punten": [
+            "Inkooprelatie: aangemaakt door de instuurder, beoordeeld door financieel management (goedkeuren, terugsturen of afkeuren)",
+            "Bankrekening: toegevoegd door de instuurder, goedgekeurd door financieel management, maar nooit de eigen wijziging",
+            "Verkooprelaties worden alleen door de backoffice geregistreerd",
+            "Bij een betaaltermijn langer dan 30 dagen beoordeelt de CFO; tot die tijd kan er niet gefactureerd worden"
+          ],
+          "tip": "Vier ogen op bankrekeningen beschermt tegen betalingen naar een verkeerd of gewijzigd rekeningnummer."
+        },
+        {
+          "id": "f19",
+          "titel": "Inkoopfacturen, procuratie en betalen",
+          "duur": 20,
+          "intro": "Van mailbox tot betaling: binnenkomen, beoordelen, boeken en betalen.",
+          "punten": [
+            "Binnenkomen via Scan & herken met het MUBL-profiel, met een mailadres per administratie",
+            "Beoordelen: eerst de beoordelaar van de crediteur, daarna de verantwoordelijke volgens procuratie",
+            "Procuratie: tot € 250 de budgethouder, tot € 750 de CFO, boven € 750 de CEO",
+            "Bij Interdobs, SynTouch en Syngroup is er een extra eerste stap vanaf € 0,01 door een autorisatiegroep",
+            "Boeken met verbijzondering: as 1 en de grootboekrekening bepalen de beoordelaar",
+            "Betalen met een betaalopdracht via de bankkoppeling met Rabobank, ING en ABN AMRO",
+            "Terugbetalingen aan debiteuren gaan handmatig via de bank"
+          ],
+          "afas": [
+            "Financieel / Crediteur / E-factuur",
+            "Financieel / Crediteur / Betaalopdracht"
+          ],
+          "tip": "Procuratie werkt pas bij de inkoopfactuur, niet bij de bestelling. Blijven taken bij de directie liggen, dan wordt er niet betaald."
+        },
+        {
+          "id": "f20",
+          "titel": "Vaste controles per maand",
+          "duur": 5,
+          "intro": "14:30 · Maandafsluiting. Deze controles doe je elke maand vóór je een periode afsluit.",
+          "punten": [
+            "3300: alleen recente, goedgekeurde en nog niet gefactureerde omzet",
+            "3310 per project: voortgang min termijnen verklaard, niet boven de aanneemsom",
+            "3400: geen goedgekeurde inkoop zonder selfbilling-factuur uit vorige perioden",
+            "Kostenplaatsen: geen mutaties zonder of met een verkeerde kostenplaats (kostenplaatscontrole-dashboard)",
+            "Reversed billing: voorstel en brokerfactuur gelijk",
+            "IC-abonnementen: run uitgevoerd, bedragen per labelpaar sluiten aan"
           ],
           "afas": [
             "Financieel / Grootboek / Overzicht / Kolommenbalans"
           ]
         },
         {
-          "id": "f14",
-          "titel": "Vragen en afsluiting",
+          "id": "f21",
+          "titel": "Intercompany aansluiten en elimineren",
+          "duur": 5,
+          "intro": "Voor de consolidatie worden intercompany-omzet en -posities tegen elkaar weggeboekt.",
+          "punten": [
+            "IC-opbrengst bij de werkgever elimineren tegen 7110 bij de projectadministratie",
+            "IC-debiteur elimineren tegen IC-crediteur, zolang de IC-factuur niet is afgewikkeld",
+            "Btw (1500 en 1510) niet elimineren: dat zijn echte posities tegenover de Belastingdienst",
+            "Eliminatieboekingen in het memoriaal van administratie 11 en 12, met de sets Holdco en Topco"
+          ],
+          "tip": "Handmatige IC-facturen, zoals bij fixed price, sluiten niet vanzelf aan. Controleer die eerst."
+        },
+        {
+          "id": "f22",
+          "titel": "Afronden van de periode",
+          "duur": 5,
+          "intro": "Pas als alle controles rond zijn, rond je de periode af.",
+          "punten": [
+            "Btw en icp: maandaangifte voor de fiscale eenheid Holdco en SUPERP TC; bij de aangifte ontstaat een openstaande post",
+            "Finance Auditor draaien en de meldingen verklaren; leg vast wie dit elke maand doet",
+            "Periode blokkeren per dagboek, administratie of omgeving"
+          ],
+          "afas": [
+            "Financieel / Btw/icp / Btw/icp-aangifte",
+            "Financieel / Finance Auditor / Resultaat"
+          ],
+          "tip": "Een correctie na het blokkeren valt in de volgende periode."
+        },
+        {
+          "id": "f23",
+          "titel": "Opdracht 3 · Verklaar een saldo",
           "duur": 10,
-          "intro": "Ruimte voor vragen, en een terugblik op de onderdelen die nog onduidelijk zijn."
+          "intro": "10 minuten in de testomgeving.",
+          "punten": [
+            "Bekijk het saldo van 3300 of 3310",
+            "Splits het saldo naar declaratie of project",
+            "Zoek bij elke post de reden: nog te factureren, vooruit gefactureerd of iets dat is blijven liggen"
+          ],
+          "tip": "Bij 3310 filter je op het projectnummer in het vrije veld. Resultaat: elk deel van het saldo heeft een verklaring en een eigenaar."
+        },
+        {
+          "id": "f24",
+          "titel": "Go-live: waar je in januari op let",
+          "duur": 5,
+          "intro": "Op 1 januari 2027 gaat de nieuwe omgeving live. Daarna is er ruimte voor vragen.",
+          "punten": [
+            "Beginbalans: saldi en openstaande posten per 1-1-2027 komen mee in de conversie",
+            "Uren van december: het onderhanden werk staat in de beginbalans; facturen daarvoor boek je in januari als journaalpost tegen die rekening, niet als factuur",
+            "De eerste maanden extra letten op rekeningkeuze en kostenplaatsen"
+          ]
         }
       ]
     },
