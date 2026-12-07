@@ -56,6 +56,7 @@ create extension if not exists pgcrypto with schema extensions;
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 create table if not exists private.instellingen (sleutel text primary key, waarde text not null);
+alter table private.instellingen enable row level security;
 revoke all on private.instellingen from public, anon, authenticated;
 
 create or replace function public.trainer_ok(pw text) returns boolean
