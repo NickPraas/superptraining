@@ -143,6 +143,7 @@ textarea{resize:vertical;min-height:84px}
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="training" aria-selected="true">Training</button>
       <button role="tab" data-tab="overzicht" aria-selected="false">Feedback-overzicht <span class="cnt" id="fbCnt">0</span></button>
+      <button role="tab" data-tab="inhoud" aria-selected="false">Inhoud bewerken</button>
     </div>
     <div id="state" class="state" hidden></div>
     <section id="vTraining" class="col">
@@ -161,6 +162,7 @@ textarea{resize:vertical;min-height:84px}
       <nav class="pn" id="pn"></nav>
     </section>
     <section id="vOverzicht" class="col" hidden></section>
+    <section id="vInhoud" class="col" hidden></section>
   </main>
 </div></div>
 
@@ -177,6 +179,14 @@ td.nw{white-space:nowrap}
 .dl{columns:3 220px;font-size:14px;margin:8px 0 0;padding-left:18px}
 .ov{position:fixed;inset:0;background:rgba(0,30,35,.45);display:grid;place-items:center;padding:16px;z-index:20}
 .ov .card{width:min(760px,100%);display:grid;gap:10px}.ov textarea{min-height:260px;font:13px/1.4 Consolas,monospace}
+.eo{padding:0}.eoh{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+.eot{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;font:500 16px/1.3 Roboto,sans-serif;color:var(--h);cursor:pointer;min-height:44px;padding:0}
+.eot::after{content:'▾';margin-left:auto;color:var(--ink2);transition:transform .15s}.eot[aria-expanded=false]::after{transform:rotate(-90deg)}
+.eob{display:flex;gap:6px;align-items:center}.eob .btn.sec{min-width:44px;padding:8px 10px}
+.eog{display:grid;grid-template-columns:2fr 1fr;gap:12px 16px;padding:4px 20px 20px;border-top:1px solid var(--line)}.eog label{display:grid;gap:5px;font-size:13.5px;font-weight:500;color:var(--h);padding-top:12px}
+.eog .w3{grid-column:1/-1}
+.edbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;position:sticky;bottom:10px;z-index:5}
+@media(max-width:600px){.eog{grid-template-columns:1fr}}
 .nav a.tlink{margin-left:auto;color:var(--cy)}
 .dtabs button{text-align:left;line-height:1.3;padding:8px 16px}
 .dbar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;padding:16px 20px}.dbar .filt{flex:1 1 360px}.dbtn{display:flex;gap:10px;flex-wrap:wrap}
@@ -244,10 +254,19 @@ const store={mode:SBOK?'db':'local',ro:false,sb:SBOK?window.supabase.createClien
     const{error}=await this.sb.from('items').delete().eq('col',c).eq('id',id);if(error)throw error;const tr=this.rmRow(c,id);if(tr)this.emit(c,tr)}};
 /* vangnet: elke 30 s verversen, voor het geval een live-melding gemist is */
 setInterval(()=>{if(!store.sb||document.hidden)return;new Set(store.subs.map(h=>h.tr)).forEach(tr=>{if(store.loaded[tr])store.load(tr).catch(()=>{})})},30000);
+store.trainer=async function(op,c,id,d,tr){
+  if(!this.sb){if(op==='set')return this.put(c,id,d);if(op==='del')return this.del(c,id);return this.patch(c,id,d)}
+  const{error}=await this.sb.rpc('trainer_write',{pw:(me&&me.tpw)||'',op,p_col:c,p_id:id,p_tr:tr,p_data:d||{}});
+  if(error){if(error.code==='28P01'||/wachtwoord/i.test(error.message||'')){trainerLost();const e=new Error('pw');e.pw=true;throw e}throw error}
+  if(op==='set'){this.setRow(c,id,d);this.emit(c,tr)}else if(op==='del'){const t2=this.rmRow(c,id);if(t2)this.emit(c,t2)}
+  else{const cur=this.find(c,id);if(cur){const n=Object.assign({},cur,d);delete n.id;this.setRow(c,id,n);this.emit(c,n.tr)}}};
+async function trainerOk(pw){if(!store.sb)return true;const{data,error}=await store.sb.rpc('trainer_ok',{pw});if(error)throw error;return data===true}
+function trainerLost(){me=null;LS.set('nstr-me',null);toast('Het trainerswachtwoord klopt niet meer. Meld je opnieuw aan.');setTimeout(()=>{if(location.hash.length>1)location.hash='';else route()},50)}
 const ready=Promise.resolve();
 function renderMode(){const m=$('#mode');const t=store.mode==='local'?'Nog niet gekoppeld aan de centrale database (vul config.js in). Wat je nu vastlegt, blijft alleen in deze browser bewaard.':'';m.textContent=t;m.hidden=!t}
 renderMode();
 async function save(fn){try{await fn();return true}catch(e){
+    if(e&&e.pw)return false;
     try{await new Promise(r=>setTimeout(r,500+Math.random()*700));await fn();return true}catch(e2){}
     toast('Opslaan mislukt. Controleer je verbinding en probeer het opnieuw.');return false}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
@@ -256,7 +275,17 @@ function clip(text){const done=()=>toast('Gekopieerd. Plak het in Excel.');
   try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}}
 $('#ovl').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='ovl'){$('#ovl').hidden=true;$('#ovl').innerHTML=''}});
 
-if(me)me.trainer=isTrainer(me.naam);
+if(me){if(isTrainer(me.naam)){if(!me.tpw&&store.sb)me=null;else me.trainer=true}else{me.trainer=false;delete me.tpw}}
+if(me&&me.trainer&&store.sb)trainerOk(me.tpw).then(ok=>{if(!ok)trainerLost()}).catch(()=>{});
+/* ---------- inhoud uit de database (overschrijft config.js) ---------- */
+const CFG_OND={},CFG_CON={};CFG.trainingen.forEach(t=>{CFG_OND[t.id]=t.onderdelen;CFG_CON[t.id]=!!t.concept});
+const cleanOnd=a=>Array.isArray(a)?a.filter(o=>o&&typeof o.id==='string'&&o.id&&typeof o.titel==='string').map(o=>({id:o.id.slice(0,60),titel:o.titel.slice(0,200),duur:o.duur,intro:typeof o.intro==='string'?o.intro:'',punten:Array.isArray(o.punten)?o.punten.map(String):[],afas:Array.isArray(o.afas)?o.afas.map(String):[],tip:typeof o.tip==='string'?o.tip:''})):[];
+function applyInhoud(t,doc){const list=doc?cleanOnd(doc.onderdelen):[];
+  if(list.length){t.onderdelen=list;t.concept=false;t.inhoud={door:doc.door||'',ts:doc.ts||''}}else{t.onderdelen=CFG_OND[t.id];t.concept=CFG_CON[t.id];t.inhoud=null}
+  if(!$('#start').hidden)renderStart();
+  if(D&&D.trs.includes(t.id)&&!D.afh)renderDag();
+  if(V&&V.t===t){if(ondIdx(V.ond)<0)V.ond=t.onderdelen[0]?.id;renderArt();renderData();if(V.tab==='inhoud')edRemote()}}
+CFG.trainingen.forEach(t=>store.sub('inhoud',t.id,rows=>applyInhoud(t,rows.find(r=>r.id===t.id)),()=>{}));
 /* ---------- kopbalk ---------- */
 function renderHead(active){
   $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const sid=t.sessies.length===1?t.sessies[0].id:(V&&V.t.id===t.id?V.sid:t.sessies[0].id);return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(me&&me.trainer?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
@@ -283,12 +312,22 @@ function renderStart(){
     <h3>${esc(t.titel)}</h3><p>${esc(t.doelgroep)}${s.dagdeel==='avond'?', avondsessie':''}</p>
     <div class="chips">${td?'<span class="chip cy">Vandaag</span>':''}${past?'<span class="chip">Geweest</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></a>`}).join('');
 }
-$('#regBox').addEventListener('submit',e=>{e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
+$('#regBox').addEventListener('submit',e=>{if(e.target.id!=='rForm')return;e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
   if(!vn){$('#rHint').textContent='Vul je voornaam in.';$('#rVn').focus();return}
   if(!an){$('#rHint').textContent='Vul je achternaam in.';$('#rAn').focus();return}
-  const naam=vn+' '+an;me={pid:me?.pid||uid(),voornaam:vn,achternaam:an,naam,afd:$('#rAfd').value.trim(),trainer:isTrainer(naam)};LS.set('nstr-me',me);regEdit=false;
-  if(pending){const p=pending;pending=null;if(location.hash.slice(1)===p)route();else location.hash=p}else renderStart()});
-$('#regBox').addEventListener('click',e=>{if(e.target.id==='rCancel'){regEdit=false;pending=null;renderStart()}});
+  const naam=vn+' '+an,nm={pid:me?.pid||uid(),voornaam:vn,achternaam:an,naam,afd:$('#rAfd').value.trim(),trainer:isTrainer(naam)};
+  if(nm.trainer&&store.sb){regPw(nm);return}finishReg(nm)});
+function finishReg(nm){me=nm;LS.set('nstr-me',me);regEdit=false;
+  if(pending){const p=pending;pending=null;if(location.hash.slice(1)===p)route();else location.hash=p}else renderStart()}
+let regNm=null;
+function regPw(nm){regNm=nm;const box=$('#regBox');box.innerHTML=`<div><h3>Trainersverificatie</h3><p class="muted" style="margin-top:8px">${esc(nm.naam)} staat op de trainerslijst. Vul het trainerswachtwoord in om verder te gaan. Zonder wachtwoord kun je je niet onder deze naam aanmelden.</p></div>
+  <form id="tForm" novalidate><label class="full">Trainerswachtwoord<input type="password" id="tPw" autocomplete="current-password"></label>
+  <p class="hint full" id="tHint"></p><div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" type="submit" id="tOk">Verifiëren</button><button class="btn sec" type="button" id="tBack">Andere naam</button></div></form>`;$('#tPw').focus()}
+$('#regBox').addEventListener('submit',async e=>{if(e.target.id!=='tForm')return;e.preventDefault();const pw=$('#tPw').value,btn=$('#tOk');if(!pw||!regNm)return;
+  btn.disabled=true;$('#tHint').textContent='';let ok=false;try{ok=await trainerOk(pw)}catch(x){$('#tHint').textContent='Controleren lukt nu niet. Probeer het opnieuw.';btn.disabled=false;return}
+  if(!ok){$('#tHint').textContent='Onjuist wachtwoord.';btn.disabled=false;$('#tPw').select();return}
+  const nm=Object.assign({},regNm,{tpw:pw,trainer:true});regNm=null;finishReg(nm)});
+$('#regBox').addEventListener('click',e=>{if(e.target.id==='tBack'){regNm=null;renderStart();return}if(e.target.id==='rCancel'){regEdit=false;pending=null;renderStart()}});
 $('#tiles').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&(!me||regEdit)){e.preventDefault();askReg(a.dataset.sid)}});
 
 /* ---------- trainingspagina ---------- */
@@ -318,10 +357,10 @@ function scopeFb(){const multi=V.t.sessies.length>1;return V.d.feedback.filter(x
 
 function renderAll(){if(!me.trainer)V.tab='training';document.querySelector('#app .tabs').hidden=!me.trainer;renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===V.tab));
-  $('#vTraining').hidden=V.tab!=='training';$('#vOverzicht').hidden=V.tab!=='overzicht';
+  $('#vTraining').hidden=V.tab!=='training';$('#vOverzicht').hidden=V.tab!=='overzicht';$('#vInhoud').hidden=V.tab!=='inhoud';if(V.tab==='inhoud')edOpen();
   renderArt();renderForm();renderData()}
 function renderData(){if(!V)return;renderState();renderSide();$('#fbCnt').textContent=scopeFb().length;
-  if(V.tab==='training'){renderFollow();renderTctl();renderBeg();if(V.edit||V.afh)V.dirty=true;else renderList()}else renderOverview()}
+  if(V.tab==='training'){renderFollow();renderTctl();renderBeg();if(V.edit||V.afh)V.dirty=true;else renderList()}else if(V.tab==='overzicht')renderOverview()}
 function renderState(){const el=$('#state');let t='',w=false;
   if(V.err){t='De verbinding met de gedeelde opslag is verbroken. Ververs de pagina om opnieuw te verbinden.';w=true}
   else if(V.stale){t='De gedeelde gegevens zijn nog niet bereikbaar. Wat je ziet, kan onvolledig zijn.';w=true}
@@ -371,6 +410,48 @@ function renderList(){V.dirty=false;const multi=V.t.sessies.length>1;
 function goOnd(id){if(ondIdx(id)<0)return;V.ond=id;LS.set('nstr-pos-'+V.sid,id);V.edit=V.afh=V.delAsk=null;V.tab='training';renderAll();
   if(innerWidth<900)$('#art').scrollIntoView({block:'start'});else window.scrollTo({top:0})}
 
+
+/* ---------- inhoud bewerken (trainers) ---------- */
+const toEd=o=>({id:o.id,titel:o.titel||'',duur:o.duur??'',intro:o.intro||'',punten:(o.punten||[]).join('\n'),afas:(o.afas||[]).join('\n'),tip:o.tip||''});
+function edOpen(){if(!V.ed||!V.ed.dirty)V.ed={list:V.t.onderdelen.map(toEd),base:V.t.inhoud?.ts||'',dirty:false,open:new Set(),del:null,stale:false,reset:false};renderEd()}
+function edRemote(){if(!V.ed)return;if(!V.ed.dirty){V.ed=null;edOpen()}else if((V.t.inhoud?.ts||'')!==V.ed.base){V.ed.stale=true;renderEd()}}
+function edDirty(){if(!V.ed.dirty){V.ed.dirty=true;const b=$('#edSave');if(b)b.disabled=false;const n=$('#edNote');if(n)n.textContent='Niet-opgeslagen wijzigingen'}}
+function renderEd(){const E=V.ed,t=V.t,fbc={};V.d.feedback.forEach(f=>fbc[f.ond]=(fbc[f.ond]||0)+1);
+  const info=t.inhoud?`Laatst opgeslagen door ${esc(t.inhoud.door||'onbekend')} op ${esc(fmtT(t.inhoud.ts))}.`:'Nu nog de indeling uit config.js. Na de eerste keer opslaan staat de inhoud in de database.';
+  $('#vInhoud').innerHTML=`<section class="card"><div class="lh"><h3>Inhoud van de training ${esc(t.titel)}</h3><span class="small muted" id="edNote">${E.dirty?'Niet-opgeslagen wijzigingen':''}</span></div>
+   <p class="muted small" style="margin-top:6px">${info} Wijzigingen zijn direct zichtbaar voor alle deelnemers zodra je opslaat. Bespreekpunten en menupaden: één per regel.</p>
+   ${E.stale?'<div class="state warn" style="margin-top:10px">Een andere trainer heeft intussen ook opgeslagen. Als je nu opslaat, overschrijf je die versie. <button class="btn lnk" data-ed="reload">Hun versie laden</button></div>':''}</section>
+   ${E.list.map((o,i)=>{const op=E.open.has(o.id),n=fbc[o.id]||0;return`<section class="card eo"><div class="eoh">
+     <button class="eot" data-ed="tog" data-i="${i}" aria-expanded="${op}"><span class="nr">${i+1}</span><span>${esc(o.titel||'(zonder titel)')}</span></button>
+     <div class="eob"><button class="btn sec" data-ed="up" data-i="${i}" ${i?'':'disabled'} aria-label="Omhoog">↑</button><button class="btn sec" data-ed="down" data-i="${i}" ${i<E.list.length-1?'':'disabled'} aria-label="Omlaag">↓</button>
+     <button class="btn lnk" data-ed="del" data-i="${i}">${E.del===o.id?(n?'Zeker? '+n+' reacties raken los':'Zeker weten?'):'Verwijderen'}</button></div></div>
+     ${op?`<div class="eog"><label class="w2">Titel<input type="text" data-f="titel" data-i="${i}" maxlength="200" value="${esc(o.titel)}"></label><label>Duur (minuten)<input type="text" inputmode="numeric" data-f="duur" data-i="${i}" maxlength="3" value="${esc(o.duur)}"></label>
+       <label class="w3">Uitleg<textarea data-f="intro" data-i="${i}" rows="3">${esc(o.intro)}</textarea></label>
+       <label class="w3">Wat bespreken we (één punt per regel)<textarea data-f="punten" data-i="${i}" rows="4">${esc(o.punten)}</textarea></label>
+       <label class="w3">Waar in AFAS (één menupad per regel)<textarea data-f="afas" data-i="${i}" rows="2">${esc(o.afas)}</textarea></label>
+       <label class="w3">Tip<input type="text" data-f="tip" data-i="${i}" maxlength="500" value="${esc(o.tip)}"></label></div>`:''}</section>`}).join('')}
+   <div class="edbar card"><button class="btn sec" data-ed="add">+ Onderdeel toevoegen</button><span style="flex:1"></span>
+     ${t.inhoud?`<button class="btn lnk" data-ed="reset">${E.reset?'Zeker? Terug naar config.js':'Terug naar indeling uit config.js'}</button>`:''}
+     <button class="btn lnk" data-ed="export">Kopieer inhoud voor Claude</button><button class="btn sec" data-ed="undo">Wijzigingen ongedaan maken</button><button class="btn pri" id="edSave" data-ed="save" ${E.dirty?'':'disabled'}>Opslaan</button></div>`}
+$('#vInhoud').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!V||!V.ed)return;const o=V.ed.list[+e.target.dataset.i];if(!o)return;o[f]=e.target.value;edDirty();
+  if(f==='titel'){const s=e.target.closest('.eo').querySelector('.eot span:last-child');if(s)s.textContent=e.target.value||'(zonder titel)'}});
+$('#vInhoud').addEventListener('click',async e=>{const b=e.target.closest('[data-ed]');if(!b||!V||!V.ed)return;const E=V.ed,A=b.dataset.ed,i=+b.dataset.i,L=E.list;
+  if(A!=='del')E.del=null;if(A!=='reset')E.reset=false;
+  if(A==='tog'){const id=L[i].id;E.open.has(id)?E.open.delete(id):E.open.add(id);renderEd();return}
+  if(A==='up'&&i>0){[L[i-1],L[i]]=[L[i],L[i-1]];edDirty();renderEd();return}
+  if(A==='down'&&i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];edDirty();renderEd();return}
+  if(A==='del'){if(E.del!==L[i].id){E.del=L[i].id;renderEd();return}E.del=null;L.splice(i,1);edDirty();renderEd();return}
+  if(A==='add'){const o={id:'o'+uid(),titel:'',duur:'',intro:'',punten:'',afas:'',tip:''};L.push(o);E.open.add(o.id);edDirty();renderEd();const f=document.querySelector('#vInhoud .eo:last-of-type input[data-f=titel]');if(f){f.focus();f.scrollIntoView({block:'center'})}return}
+  if(A==='export'){const t=V.t;navigator.clipboard.writeText(JSON.stringify({training:t.id,onderdelen:t.onderdelen},null,2)).then(()=>toast('Inhoud gekopieerd. Plak hem in de chat met Claude.'),()=>clip(JSON.stringify({training:t.id,onderdelen:t.onderdelen},null,2)));return}
+  if(A==='undo'||A==='reload'){V.ed=null;edOpen();return}
+  if(A==='reset'){if(!E.reset){E.reset=true;renderEd();return}if(await save(()=>store.trainer('del','inhoud',V.t.id,null,V.t.id))){V.ed=null;toast('Terug naar de indeling uit config.js');edOpen()}return}
+  if(A==='save'){const bad=L.findIndex(o=>!o.titel.trim());if(bad>=0){E.open.add(L[bad].id);renderEd();toast('Onderdeel '+(bad+1)+' heeft nog geen titel.');return}
+    if(!L.length){toast('Een training heeft minstens één onderdeel nodig.');return}
+    const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+    const ond=L.map(o=>{const r={id:o.id,titel:o.titel.trim()},d=parseInt(o.duur,10);if(d>0)r.duur=d;if(o.intro.trim())r.intro=o.intro.trim();const pu=lines(o.punten),af=lines(o.afas);if(pu.length)r.punten=pu;if(af.length)r.afas=af;if(o.tip.trim())r.tip=o.tip.trim();return r});
+    b.disabled=true;const ts=now();
+    if(await save(()=>store.trainer('set','inhoud',V.t.id,{tr:V.t.id,onderdelen:ond,door:me.naam,ts},V.t.id))){E.dirty=false;E.stale=false;E.base=ts;toast('Inhoud opgeslagen');renderEd()}else b.disabled=false}});
+
 /* ---------- overzicht ---------- */
 function renderOverview(){const t=V.t,multi=t.sessies.length>1,f=V.filt,inS=x=>!multi||f.ses==='alle'||x.ses===V.sid;
   const all=V.d.feedback.filter(inS),fb=all.filter(x=>(!f.type||x.type===f.type)&&(!f.st||(f.st==='open'?!x.af:x.af))).sort((a,b)=>ondIdx(a.ond)-ondIdx(b.ond)||String(a.ts).localeCompare(String(b.ts)));
@@ -400,8 +481,8 @@ $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   if(b.dataset.type){V.ftype=b.dataset.type;document.querySelectorAll('#types button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(b.dataset.beg){const k=b.dataset.beg,did=V.sid+'~'+V.ond+'~'+me.pid,cur=V.d.begrip.find(x=>x.id===did);
     await save(()=>cur&&cur.v===k?store.del('begrip',did):store.put('begrip',did,{tr:V.t.id,ses:V.sid,ond:V.ond,pid:me.pid,naam:me.naam,v:k,ts:now()}));return}
-  if(A==='done'){const did=V.sid+'~'+V.ond;await save(()=>isDone(V.ond)?store.del('besproken',did):store.put('besproken',did,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()}));return}
-  if(A==='live'){const hu=huidig();await save(()=>hu&&hu.ond===V.ond?store.del('huidig',V.sid):store.put('huidig',V.sid,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()}));return}
+  if(A==='done'){const did=V.sid+'~'+V.ond;await save(()=>isDone(V.ond)?store.trainer('del','besproken',did,null,V.t.id):store.trainer('set','besproken',did,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()},V.t.id));return}
+  if(A==='live'){const hu=huidig();await save(()=>hu&&hu.ond===V.ond?store.trainer('del','huidig',V.sid,null,V.t.id):store.trainer('set','huidig',V.sid,{tr:V.t.id,ses:V.sid,ond:V.ond,naam:me.naam,ts:now()},V.t.id));return}
   if(A==='copy'){clip(tsv());return}
   const f=V.d.feedback.find(x=>x.id===id);
   if(A==='edit'){V.edit=id;V.afh=null;V.delAsk=null;V.editTxt=f?.tekst||'';renderList()}
@@ -410,8 +491,8 @@ $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   else if(A==='del'){if(V.delAsk!==id){V.delAsk=id;renderList();return}V.delAsk=null;if(await save(()=>store.del('feedback',id)))toast('Verwijderd')}
   else if(A==='afh'){V.afh=id;V.edit=null;V.afTxt=f?.antwoord||'';renderList()}
   else if(A==='afCancel'){V.afh=null;renderList()}
-  else if(A==='afSave'){const v=$('#afTxt').value.trim();b.disabled=true;if(await save(()=>store.patch('feedback',id,{af:true,antwoord:v,afBy:me.naam,afTs:now()}))){V.afh=null;renderList()}else b.disabled=false}
-  else if(A==='reopen'){await save(()=>store.patch('feedback',id,{af:false}))}});
+  else if(A==='afSave'){const v=$('#afTxt').value.trim();b.disabled=true;if(await save(()=>store.trainer('merge','feedback',id,{af:true,antwoord:v,afBy:me.naam,afTs:now()},V.t.id))){V.afh=null;renderList()}else b.disabled=false}
+  else if(A==='reopen'){await save(()=>store.trainer('merge','feedback',id,{af:false},V.t.id))}});
 $('#app').addEventListener('input',e=>{if(!V)return;if(e.target.id==='fbTxt'){V.draft[V.ond]=e.target.value;updSave()}else if(e.target.id==='edTxt')V.editTxt=e.target.value;else if(e.target.id==='afTxt')V.afTxt=e.target.value});
 $('#app').addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s&&V){V.filt[s.dataset.f]=s.value;renderOverview()}});
 async function saveFb(){const ta=$('#fbTxt'),v=ta.value.trim();if(!v||!V)return;const btn=$('#fbSave');btn.disabled=true;const o=V.ond;
@@ -485,8 +566,8 @@ $('#dag').addEventListener('click',async e=>{if(!D)return;const t=e.target.close
   if(A==='xls')clip(dagXls());else if(A==='verslag')clip(dagVerslag());
   else if(A==='afh'){D.afh=id;D.afTxt=f?.antwoord||'';renderDag()}
   else if(A==='afCancel'){D.afh=null;renderDag()}
-  else if(A==='afSave'){b.disabled=true;if(await save(()=>store.patch('feedback',id,{af:true,antwoord:$('#dAf').value.trim(),afBy:me.naam,afTs:now()}))){D.afh=null;renderDag()}else b.disabled=false}
-  else if(A==='reopen')await save(()=>store.patch('feedback',id,{af:false}))});
+  else if(A==='afSave'){b.disabled=true;if(await save(()=>store.trainer('merge','feedback',id,{af:true,antwoord:$('#dAf').value.trim(),afBy:me.naam,afTs:now()},f?f.tr:''))){D.afh=null;renderDag()}else b.disabled=false}
+  else if(A==='reopen')await save(()=>store.trainer('merge','feedback',id,{af:false},f?f.tr:''))});
 $('#dag').addEventListener('input',e=>{if(D&&e.target.id==='dAf')D.afTxt=e.target.value});
 $('#dag').addEventListener('change',e=>{const s=e.target.closest('select[data-df]');if(s&&D){D.filt[s.dataset.df]=s.value;renderDag()}});
 
