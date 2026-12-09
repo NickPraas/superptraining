@@ -25,337 +25,120 @@ window.TRAINING_CONFIG = {
       ],
       "onderdelen": [
         {
-          "id": "f01",
-          "titel": "Wat er verandert voor finance",
-          "duur": 10,
-          "intro": "10:00 · Omzet en inkoop uit Flex komen straks automatisch in het grootboek. Finance boekt daardoor minder zelf, maar moet beter begrijpen wat het systeem boekt.",
+          "id": "fo1",
+          "titel": "Opdracht 1 · Inkoopfactuur inboeken (samen)",
+          "intro": "Stroom: inkoop. Doel: een inkoopfactuur inboeken en controleren dat de beoordelingsworkflow start en volgens procuratie bij de juiste beoordelaar uitkomt.",
           "punten": [
-            "Nu: rapporteren via financiële mutaties en een vertaaltabel in Excel; straks: één omgeving en één rekeningschema voor alle labels",
-            "Intercompany op regie gaat automatisch; vaste doorbelastingen lopen via abonnementen",
-            "Marge per medewerker komt direct uit de verbijzondering",
-            "Doelen van vandaag: elke boeking herleiden, correcties volgen en maandelijks controleren"
+            "Testgegevens: een voorbeeldfactuur van een bestaande crediteur",
+            "Procuratie bij SUPERP: alles boven € 250 gaat naar de CFO, die voor de hele groep beoordeelt",
+            "Procuratie bij de andere bedrijven: tot € 250 de budgethouder, tot € 750 de CFO, daarboven de CEO",
+            "Stap 1: boek de voorbeeldfactuur in bij de juiste crediteur",
+            "Stap 2: controleer factuurdatum, bedrag en btw",
+            "Stap 3: kies de grootboekrekening en vul de verbijzondering: cost center, direct of indirect, en waar nodig de medewerker",
+            "Stap 4: stuur de factuur in",
+            "Stap 5: controleer of de workflow start en bij wie de taak terechtkomt",
+            "Verwachte uitkomst: de workflow start en de taak staat bij de beoordelaar volgens procuratie"
           ],
-          "tip": "De automatisering werkt alleen als de bron klopt. Een verkeerd item of een ontbrekende kostenplaats komt direct in het grootboek terecht."
+          "tip": "De grootboekrekening en de verbijzondering op as 1 bepalen samen wie de beoordelaar is."
         },
         {
-          "id": "f02",
-          "titel": "Eén omgeving, meerdere administraties",
-          "duur": 10,
-          "intro": "Alle administraties delen dezelfde inrichting: grootboekschema, items en integratierekeningen.",
+          "id": "fo2",
+          "titel": "Opdracht 2 · Regie factureren via het factuurvoorstel",
+          "intro": "Stroom: regie. Doel: een goedgekeurde declaratie via het factuurvoorstel factureren en de boekingsgang controleren.",
           "punten": [
-            "Werkmaatschappijen: SUPERP TC, SynTouch, Interdobs (Powerdobs is gefuseerd) en Blueberry ICT",
-            "Holdings: SUPERP Holdco, TTM Topco en Syngroup",
-            "Eliminatieadministraties 11 en 12 zijn alleen voor de consolidatie, met de administratiesets Holdco en Topco",
-            "Btw: fiscale eenheid met Holdco als hoofdadministratie en SUPERP TC als subadministratie, maandaangifte"
-          ]
-        },
-        {
-          "id": "f03",
-          "titel": "Rekeningschema en integratierekeningen",
-          "duur": 15,
-          "intro": "Eén rekeningschema voor alle labels, gebaseerd op de AFAS-template. De integratierekeningen bepalen op welke rekening een boeking uit Flex landt.",
-          "punten": [
-            "Omzet: 8000 eigen personeel, 8010 eigen personeel IC, 8100 inhuur, 8101 kickbackfee, 8110 inhuur IC, 8200 fixed fee, 8300 licenties",
-            "Inkoop: 7100 inhuur, 7110 inhuur IC",
-            "Balans: 3300, 3310 en 3400 (de tussenrekeningen), 1500 btw te vorderen, 1510 btw te betalen",
-            "Een integratierekening bestaat uit boekingssoort, omschrijving en grootboekrekening",
-            "Welke omschrijving geldt, volgt uit de integratiegroep van het item of de kostensoort"
+            "Testgegevens: declaratie van Test Coppens, klantovereenkomst Training – Uur*tarief (000007)",
+            "Stap 1: open Te factureren declaraties uitgebreid",
+            "Stap 2: selecteer de declaratie van Test Coppens en genereer; er ontstaat een factuurvoorstel",
+            "Stap 3: controleer het voorstel op uren, tarief en klant",
+            "Stap 4: maak de factuur, verstrek hem en journaliseer",
+            "Stap 5: zoek de journaalpost op in de financiële mutaties",
+            "Verwachte uitkomst: de journaalpost bevat debiteur, 3300 Nog te factureren omzet en 1510 Btw te betalen; het saldo van 3300 is voor deze declaratie weer nul"
           ],
-          "tip": "Een verkeerd item op een plaatsing geeft direct een verkeerde omzetrekening. Let de eerste maanden extra op de rekeningkeuze: het schema is voor iedereen nieuw."
+          "tip": "Noteer het factuurnummer: die factuur wordt in opdracht 7 gecorrigeerd."
         },
         {
-          "id": "f04",
-          "titel": "Vier verbijzonderingsassen",
-          "duur": 15,
-          "intro": "De grootboekrekening bepaalt per as of er verbijzonderd moet worden. Een omzetrekening vraagt dus andere assen dan een kostenrekening.",
+          "id": "fo3",
+          "titel": "Opdracht 3 · Intercompany: verkoopfactuur en IC-factuur",
+          "intro": "Stroom: intercompany. Doel: een declaratie factureren van een medewerker die bij een andere administratie in dienst is, daarna de IC-factuur genereren en beide kanten controleren.",
           "punten": [
-            "As 1 Cost center / Profit center: omzet, kosten en loonkosten, de basis voor sturing op Craft",
-            "As 2 Direct / Indirect: kosten en loonkosten",
-            "As 3 Medewerker: omzet, kosten en loonkosten, voor de marge per medewerker",
-            "As 4 NEN / Niet-NEN: omzet"
+            "Testgegevens: declaratie van Lotte van den Ouweland, klantovereenkomst Training – Uur*tarief (000007), IC-bedrag € 1.920",
+            "Stap 1: factureer de declaratie van Lotte van den Ouweland zoals in opdracht 2",
+            "Stap 2: open Te factureren intercompanydeclaraties en genereer de IC-factuur",
+            "Stap 3: journaliseer",
+            "Stap 4: zoek de IC-verkoop op in de administratie van de werkgever en de IC-inkoop bij SUPERP TC",
+            "Verwachte uitkomst: de IC-opbrengst bij de werkgever is gelijk aan 7110 Inkoop inhuur IC bij SUPERP TC; de IC-debiteur en de IC-crediteur sluiten op elkaar aan"
           ],
-          "afas": [
-            "Financieel / Verbijzondering / Verbijzondering per as"
+          "tip": "De IC-regel verschijnt pas nadat de verkoopfactuur is gemaakt."
+        },
+        {
+          "id": "fo4",
+          "titel": "Opdracht 4 · Inkoop genereren uit declaraties",
+          "intro": "Stroom: inkoop (inhuur). Doel: de inkoopfactuur genereren uit een goedgekeurde declaratie en de tussenrekening controleren.",
+          "punten": [
+            "Testgegevens: declaratie van Lotte van den Ouweland, inkooprelatie AFAS Software (50000)",
+            "Stap 1: open Te genereren inkoop",
+            "Stap 2: selecteer de regel en genereer de inkoop",
+            "Stap 3: controleer de inkoopfactuur op crediteur, uren en bedrag",
+            "Stap 4: journaliseer en zoek de journaalpost op",
+            "Verwachte uitkomst: 3400 Nog te factureren inkoopdeclaraties en 1500 Btw te vorderen staan tegen de crediteur; het saldo van 3400 is voor deze declaratie weer nul"
           ],
-          "tip": "De kostenplaats per medewerker moet bestaan vóór de eerste boeking, ook voor een losse inkoopfactuur zoals lease. Voor de controle is er een kostenplaatscontrole-dashboard."
+          "tip": "De inkoopkosten zijn al bij de goedkeuring geboekt (D 7100 / C 3400). Het genereren boekt alleen 3400 af tegen de crediteur."
         },
         {
-          "id": "f05",
-          "titel": "Dagboeken en perioden",
-          "duur": 10,
-          "intro": "Aan de dagboekcode zie je in de financiële mutaties direct uit welk proces een boeking komt.",
+          "id": "fo5",
+          "titel": "Opdracht 5 · Fixed price: termijnen factureren",
+          "intro": "Stroom: fixed price. Doel: termijnen gereed melden en factureren, en de tussenrekening per project begrijpen.",
           "punten": [
-            "Standaard per administratie: verkoop, inkoop, bank en memoriaal; het memoriaal heeft geen beoordelingsworkflow",
-            "Automatische en handmatige IC-facturen hebben elk een eigen dagboek",
-            "Voorbeeld: dagboek 71 Verkoopboek projecten bij de kickbackfee",
-            "Periode blokkeren kan op drie niveaus: dagboek, administratie en de hele omgeving"
+            "Testgegevens: Training – Fixed price overeenkomst (000009), twee termijnen van € 5.000; termijn 1 is al gereed gemeld",
+            "Stap 1: open Alle factuurtermijnen",
+            "Stap 2: factureer termijn 1",
+            "Stap 3: meld termijn 2 gereed en factureer hem",
+            "Stap 4: verstrek en journaliseer beide facturen",
+            "Stap 5: bekijk 3310 Nog te factureren termijnen voor project 000009",
+            "Verwachte uitkomst: elke factuur boekt debiteur, 3310 en 1510; het saldo van 3310 per project is de geïmporteerde omzet min de gefactureerde termijnen"
           ],
-          "afas": [
-            "Financieel / Grootboek / Dagboek"
-          ]
+          "tip": "De omzet komt uit de uren. Die wordt elke maand geïmporteerd als D 3310 / C 8200, per medewerker en met het projectnummer. Een creditsaldo op 3310 betekent vooruit gefactureerd, een debetsaldo nog te factureren."
         },
         {
-          "id": "f06",
-          "titel": "Drie boekmomenten en drie tussenrekeningen",
-          "duur": 15,
-          "intro": "11:00 · Boekingsgangen. Elke stroom uit Flex boekt op dezelfde drie momenten, met drie tussenrekeningen als spil van de maandcontrole.",
+          "id": "fo6",
+          "titel": "Opdracht 6 · Licentie, kickbackfee en handmatige factuur (samen)",
+          "intro": "Stroom: handmatige facturatie. Doel: handmatige projectfacturen maken en verwerken, en controleren dat de omzet op de juiste rekening landt.",
           "punten": [
-            "Moment 1, declaratie goedgekeurd: omzet naar 3300 en de omzetrekening; bij inhuur ook 7100 en 3400",
-            "Moment 2, verkoopfactuur gejournaliseerd: debiteur ontstaat, 3300 wordt afgeboekt, btw naar 1510",
-            "Moment 3, selfbilling-factuur: crediteur ontstaat, 3400 wordt afgeboekt, btw naar 1500",
-            "3300 Nog te factureren omzet: loopt naar nul als alles gefactureerd is",
-            "3310 Nog te factureren termijnen: voortgang min gefactureerde termijnen per project; credit is vooruit gefactureerd",
-            "3400 Nog te factureren inkoopdeclaraties: loopt naar nul na inkoop genereren"
+            "Testgegevens: projecten Training – Licentie en Training – Kickbackfee (000010)",
+            "Stap 1: maak samen een handmatige factuur op het licentieproject",
+            "Stap 2: maak de kickbackfee-factuur",
+            "Stap 3: maak een handmatige factuur voor een losse doorbelasting",
+            "Stap 4: verstrek de facturen via Niet verwerkte projectfacturen en journaliseer",
+            "Verwachte uitkomst: de omzet staat op de juiste rekening (8300 Omzet verkoop licenties, 8101 Omzet inhuur kickback fee), en cost center en medewerker zijn gevuld"
           ],
-          "tip": "De omzet staat in de periode van goedkeuring, niet in de periode van facturatie. Een saldo op een tussenrekening is normaal, zolang je het kunt verklaren."
+          "tip": "De omzetrekening volgt uit de kostensoort op de factuurregel. Noteer één factuurnummer: die factuur wordt in opdracht 7 gecrediteerd."
         },
         {
-          "id": "f07",
-          "titel": "Stroom 1 · Regie eigen personeel",
-          "duur": 10,
-          "intro": "De basisstroom: 40 uur à € 120 bij een externe klant. Alle andere stromen zijn hier een variatie op.",
+          "id": "fo7",
+          "titel": "Opdracht 7 · Correcties: declaratie en factuur corrigeren",
+          "intro": "Stroom: correcties. Doel: een gefactureerde declaratie corrigeren, de correctie factureren en een handmatige factuur crediteren.",
           "punten": [
-            "Declaratie goedgekeurd: D 3300 € 4.800 / C 8000 € 4.800",
-            "Verkoopfactuur: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
-            "Verbijzondering: cost center en medewerker komen van de medewerker; NEN of niet-NEN volgt uit de plaatsing",
-            "Na facturatie staat 3300 voor deze declaratie weer op nul"
-          ]
-        },
-        {
-          "id": "f08",
-          "titel": "Stroom 2 · Regie zzp met selfbilling",
-          "duur": 15,
-          "intro": "Verkoop € 120 en inkoop € 90 per uur, 40 uur. Verkoop en inkoop ontstaan los van elkaar uit dezelfde declaratieregels.",
-          "punten": [
-            "Declaratie goedgekeurd: D 3300 / C 8100 € 4.800 en D 7100 / C 3400 € 3.600",
-            "Verkoopfactuur: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
-            "Selfbilling-factuur: D 3400 € 3.600 en D 1500 € 756 / C crediteur € 4.356",
-            "De marge van € 1.200 (8100 min 7100) staat al bij goedkeuring in het grootboek"
+            "Testgegevens: de factuur van Test Coppens uit opdracht 2 en de handmatige factuur uit opdracht 6",
+            "Stap 1: corrigeer de gefactureerde declaratie van Test Coppens met 8 uur minder",
+            "Stap 2: keur de correctiedeclaratie goed en zet hem klaar voor facturatie",
+            "Stap 3: factureer de correctiedeclaratie en journaliseer",
+            "Stap 4: crediteer de handmatige factuur uit opdracht 6",
+            "Verwachte uitkomst: het saldo van 3300 is voor de declaratie weer nul en de omzet komt overeen met het nieuwe aantal uren"
           ],
-          "tip": "Omdat de inkoopkosten al bij goedkeuring via 3400 worden geboekt, klopt de marge in de periode zelf, ook als de selfbilling-factuur later volgt."
+          "tip": "De crediteringsmethode op de klantovereenkomst bepaalt hoe de correctiefactuur eruitziet. Regie staat in de testomgeving op gesaldeerde correctiefactuur: één factuur met alleen het verschil."
         },
         {
-          "id": "f09",
-          "titel": "Stroom 3 · Intercompany",
-          "duur": 15,
-          "intro": "Een medewerker van SUPERP werkt op een project van SynTouch. De IC-facturen ontstaan automatisch zodra de medewerker bij een andere bv in dienst is dan de bv die factureert.",
+          "id": "fo8",
+          "titel": "Opdracht 8 · Maandafsluiting: een saldo verklaren",
+          "intro": "Stroom: maandafsluiting. Doel: het saldo van een tussenrekening uitsplitsen en per post verklaren, zoals bij de maandelijkse controle.",
           "punten": [
-            "SynTouch, goedkeuring: D 3300 / C 8010 € 4.800",
-            "SynTouch, factuur aan de klant: D debiteur € 5.808 / C 3300 € 4.800 / C 1510 € 1.008",
-            "SynTouch, IC-inkoopfactuur: D 7110 € 4.800 en D 1500 € 1.008 / C crediteur SUPERP € 5.808",
-            "SUPERP, IC-verkoopfactuur: D debiteur SynTouch € 5.808 / C 8010 € 4.800 / C 1510 € 1.008",
-            "Het IC-tarief is gelijk aan het verkooptarief: de marge komt bij de werkgever",
-            "Bij een zzp'er via intercompany komt de IC-opbrengst op 8110"
-          ]
-        },
-        {
-          "id": "f10",
-          "titel": "Opdracht 1 · Herleid een journaalpost",
-          "duur": 20,
-          "intro": "15 minuten in de testomgeving, daarna klassikaal één voorbeeld per stroom bespreken.",
-          "punten": [
-            "Open de financiële mutaties en kies een journaalpost van een verkoopfactuur",
-            "Open via de mutatie de factuur en bekijk de onderliggende declaratie",
-            "Zoek de journaalpost van de goedkeuring van diezelfde declaratie",
-            "Verklaar per regel: rekening, bedrag en verbijzondering"
+            "Testgegevens: de saldi van 3300 Nog te factureren omzet en 3310 Nog te factureren termijnen in de testomgeving, na opdracht 2 tot en met 7",
+            "Stap 1: bekijk het saldo van 3300 of 3310 in de testomgeving",
+            "Stap 2: splits het saldo uit naar declaratie (3300) of project (3310)",
+            "Stap 3: zoek per post de reden: nog te factureren, vooruit gefactureerd, of een post die is blijven liggen",
+            "Verwachte uitkomst: elk deel van het saldo heeft een verklaring en iemand die het oppakt"
           ],
-          "tip": "Resultaat: per regel weet je uit welke stap hij komt, en 3300 sluit voor deze declaratie. Gebruik een regie-, zzp- of IC-voorbeeld."
-        },
-        {
-          "id": "f11",
-          "titel": "Stroom 4 · Fixed price",
-          "duur": 15,
-          "intro": "12:45 · Na de lunch. Bij fixed price wordt omzet geboekt op voortgang en gefactureerd op termijn.",
-          "punten": [
-            "Maandelijks wordt de voortgang uit de nacalculatie geïmporteerd: D 3310 / C 8200 per medewerker",
-            "Termijnfactuur, voorbeeld Roba Metals: D debiteur € 30.250 / C 3310 € 25.000 / C 1510 € 5.250",
-            "Per project controleren: het projectnummer staat in een vrij veld",
-            "Omzet en termijnen samen mogen niet boven de aanneemsom uitkomen",
-            "Intercompany gaat hier niet automatisch: die IC-factuur maak je als handmatige factuur"
-          ],
-          "tip": "De import is maandelijks handwerk. Leg het vast in een werkinstructie en beleg het bij meer dan één persoon."
-        },
-        {
-          "id": "f12",
-          "titel": "Stroom 5 · Handmatige factuur",
-          "duur": 10,
-          "intro": "Voor alles wat los staat van uren: licenties, los doorbelasten van uren of kosten, en handmatige intercompany zoals bij fixed price.",
-          "punten": [
-            "Licentiefactuur: D debiteur € 151.250 / C 8300 € 125.000 / C 1510 € 26.250",
-            "De omzetrekening volgt uit de kostensoort op de regel, via de integratiegroep",
-            "Het cost center vul je op de regel",
-            "Bespreekpunt: hoe verdelen we licentie-omzet over de looptijd?"
-          ]
-        },
-        {
-          "id": "f13",
-          "titel": "Stroom 6 · Kickbackfee",
-          "duur": 5,
-          "intro": "De kickbackfee heeft een eigen omzetrekening en telt mee in de marge per medewerker.",
-          "punten": [
-            "Rekening 8101 Omzet inhuur kickback fee, via boekingssoort Omzet",
-            "Voorbeeld: D debiteur € 605 / C 8101 € 500 / C 1510 € 105",
-            "Verbijzondering op medewerker is gevuld",
-            "Herkennen: dagboek 71 Verkoopboek projecten, omschrijving begint met [pro]"
-          ],
-          "tip": "De kickbackfee wordt niet ingekocht, maar hoort wel in de kosten mee te tellen. In rapportages wordt die nu nog weleens vergeten."
-        },
-        {
-          "id": "f14",
-          "titel": "Stroom 7 · Reversed billing en brokers",
-          "duur": 10,
-          "intro": "Bij brokers geldt: eerst vergelijken, dan factureren. Een verschil los je op vóór de factuur, zonder creditnota.",
-          "punten": [
-            "Uren goedgekeurd: omzet op 3300, zoals bij regie",
-            "Declaratiefactuurvoorstel: pro-forma, nog geen boeking; vergelijken met de factuur van de broker",
-            "Pas na akkoord de factuur maken (niet verstrekt)",
-            "De verkooprelatie op de klantovereenkomst is de broker; de organisatie is de eindklant"
-          ],
-          "tip": "AFAS signaleert een verschil niet zelf. Gebeurt de vergelijking niet, dan blijft een te lage brokerfactuur onopgemerkt."
-        },
-        {
-          "id": "f15",
-          "titel": "Correcties: route en creditering",
-          "duur": 10,
-          "intro": "13:25 · Correcties. Welke route je neemt, hangt af van de status van de declaratie. SUPERP crediteert volledig.",
-          "punten": [
-            "Nog niet goedgekeurd: declaratie wijzigen of afkeuren naar de medewerker",
-            "Goedgekeurd, nog niet gefactureerd: goedkeuren ongedaan maken, wijzigen, opnieuw goedkeuren",
-            "Gefactureerd of omzet gejournaliseerd: corrigeren, er ontstaat een correctiedeclaratie (hier ontstaan nieuwe boekingen)",
-            "Tarief of plaatsing gewijzigd met terugwerkende kracht: correctievoorstel",
-            "Methode SUPERP: volledige creditfactuur plus een nieuwe debetfactuur, zodat de klant een complete, juiste factuur krijgt"
-          ],
-          "tip": "Is de declaratie al geaccordeerd voor payroll, dan raakt de correctie ook de verloning. Stem dit af met de salarisadministratie."
-        },
-        {
-          "id": "f16",
-          "titel": "Correcties in het grootboek en per stroom",
-          "duur": 15,
-          "intro": "Voorbeeld: 40 uur à € 120 gefactureerd (€ 4.800), het moet 32 uur zijn (€ 3.840).",
-          "punten": [
-            "Correctiedeclaratie, oude regel terug: D 8000 / C 3300 € 4.800; nieuwe regel: D 3300 / C 8000 € 3.840",
-            "Creditfactuur: D 3300 € 4.800 en D 1510 € 1.008 / C debiteur € 5.808",
-            "Nieuwe factuur: D debiteur € 4.646,40 / C 3300 € 3.840 / C 1510 € 806,40",
-            "De omzetcorrectie valt in de periode waarin de correctie is goedgekeurd",
-            "Regie en zzp: correctiedeclaratie; bij zzp ook de selfbilling-inkoop corrigeren zodat 3400 sluit",
-            "Intercompany: de IC-factuur volgt de verkoopcorrectie; controleer beide administraties",
-            "Fixed price: verwerken in de volgende import op 3310; handmatig en kickbackfee: creditfactuur op de handmatige factuur"
-          ],
-          "tip": "De backoffice handelt de correctie af (corrigeren, goedkeuren, factureren, inkoop genereren, journaliseren). Daarna controleert finance of 3300 en 3400 weer op nul staan."
-        },
-        {
-          "id": "f17",
-          "titel": "Opdracht 2 · Volg een correctie",
-          "duur": 10,
-          "intro": "10 minuten in de testomgeving, met een correctie die vooraf is klaargezet.",
-          "punten": [
-            "Zoek de creditfactuur en de nieuwe factuur van een gecorrigeerde declaratie",
-            "Zoek de journaalpost van de correctiedeclaratie",
-            "Tel 3300 op voor deze declaratie: van de eerste goedkeuring tot de nieuwe factuur"
-          ],
-          "tip": "Resultaat: 3300 sluit op nul en de omzet is gelijk aan het nieuwe bedrag."
-        },
-        {
-          "id": "f18",
-          "titel": "Inkooprelaties en bankrekeningen",
-          "duur": 10,
-          "intro": "14:00 · Inkoopkant. Nieuwe crediteuren en bankrekeningen worden altijd door een tweede persoon beoordeeld.",
-          "punten": [
-            "Inkooprelatie: aangemaakt door de instuurder, beoordeeld door financieel management (goedkeuren, terugsturen of afkeuren)",
-            "Bankrekening: toegevoegd door de instuurder, goedgekeurd door financieel management, maar nooit de eigen wijziging",
-            "Verkooprelaties worden alleen door de backoffice geregistreerd",
-            "Bij een betaaltermijn langer dan 30 dagen beoordeelt de CFO; tot die tijd kan er niet gefactureerd worden"
-          ],
-          "tip": "Vier ogen op bankrekeningen beschermt tegen betalingen naar een verkeerd of gewijzigd rekeningnummer."
-        },
-        {
-          "id": "f19",
-          "titel": "Inkoopfacturen, procuratie en betalen",
-          "duur": 20,
-          "intro": "Van mailbox tot betaling: binnenkomen, beoordelen, boeken en betalen.",
-          "punten": [
-            "Binnenkomen via Scan & herken met het MUBL-profiel, met een mailadres per administratie",
-            "Beoordelen: eerst de beoordelaar van de crediteur, daarna de verantwoordelijke volgens procuratie",
-            "Procuratie: tot € 250 de budgethouder, tot € 750 de CFO, boven € 750 de CEO",
-            "Bij Interdobs, SynTouch en Syngroup is er een extra eerste stap vanaf € 0,01 door een autorisatiegroep",
-            "Boeken met verbijzondering: as 1 en de grootboekrekening bepalen de beoordelaar",
-            "Betalen met een betaalopdracht via de bankkoppeling met Rabobank, ING en ABN AMRO",
-            "Terugbetalingen aan debiteuren gaan handmatig via de bank"
-          ],
-          "afas": [
-            "Financieel / Crediteur / E-factuur",
-            "Financieel / Crediteur / Betaalopdracht"
-          ],
-          "tip": "Procuratie werkt pas bij de inkoopfactuur, niet bij de bestelling. Blijven taken bij de directie liggen, dan wordt er niet betaald."
-        },
-        {
-          "id": "f20",
-          "titel": "Vaste controles per maand",
-          "duur": 5,
-          "intro": "14:30 · Maandafsluiting. Deze controles doe je elke maand vóór je een periode afsluit.",
-          "punten": [
-            "3300: alleen recente, goedgekeurde en nog niet gefactureerde omzet",
-            "3310 per project: voortgang min termijnen verklaard, niet boven de aanneemsom",
-            "3400: geen goedgekeurde inkoop zonder selfbilling-factuur uit vorige perioden",
-            "Kostenplaatsen: geen mutaties zonder of met een verkeerde kostenplaats (kostenplaatscontrole-dashboard)",
-            "Reversed billing: voorstel en brokerfactuur gelijk",
-            "IC-abonnementen: run uitgevoerd, bedragen per labelpaar sluiten aan"
-          ],
-          "afas": [
-            "Financieel / Grootboek / Overzicht / Kolommenbalans"
-          ]
-        },
-        {
-          "id": "f21",
-          "titel": "Intercompany aansluiten en elimineren",
-          "duur": 5,
-          "intro": "Voor de consolidatie worden intercompany-omzet en -posities tegen elkaar weggeboekt.",
-          "punten": [
-            "IC-opbrengst bij de werkgever elimineren tegen 7110 bij de projectadministratie",
-            "IC-debiteur elimineren tegen IC-crediteur, zolang de IC-factuur niet is afgewikkeld",
-            "Btw (1500 en 1510) niet elimineren: dat zijn echte posities tegenover de Belastingdienst",
-            "Eliminatieboekingen in het memoriaal van administratie 11 en 12, met de sets Holdco en Topco"
-          ],
-          "tip": "Handmatige IC-facturen, zoals bij fixed price, sluiten niet vanzelf aan. Controleer die eerst."
-        },
-        {
-          "id": "f22",
-          "titel": "Afronden van de periode",
-          "duur": 5,
-          "intro": "Pas als alle controles rond zijn, rond je de periode af.",
-          "punten": [
-            "Btw en icp: maandaangifte voor de fiscale eenheid Holdco en SUPERP TC; bij de aangifte ontstaat een openstaande post",
-            "Finance Auditor draaien en de meldingen verklaren; leg vast wie dit elke maand doet",
-            "Periode blokkeren per dagboek, administratie of omgeving"
-          ],
-          "afas": [
-            "Financieel / Btw/icp / Btw/icp-aangifte",
-            "Financieel / Finance Auditor / Resultaat"
-          ],
-          "tip": "Een correctie na het blokkeren valt in de volgende periode."
-        },
-        {
-          "id": "f23",
-          "titel": "Opdracht 3 · Verklaar een saldo",
-          "duur": 10,
-          "intro": "10 minuten in de testomgeving.",
-          "punten": [
-            "Bekijk het saldo van 3300 of 3310",
-            "Splits het saldo naar declaratie of project",
-            "Zoek bij elke post de reden: nog te factureren, vooruit gefactureerd of iets dat is blijven liggen"
-          ],
-          "tip": "Bij 3310 filter je op het projectnummer in het vrije veld. Resultaat: elk deel van het saldo heeft een verklaring en een eigenaar."
-        },
-        {
-          "id": "f24",
-          "titel": "Go-live: waar je in januari op let",
-          "duur": 5,
-          "intro": "Op 1 januari 2027 gaat de nieuwe omgeving live. Daarna is er ruimte voor vragen.",
-          "punten": [
-            "Beginbalans: saldi en openstaande posten per 1-1-2027 komen mee in de conversie",
-            "Uren van december: het onderhanden werk staat in de beginbalans; facturen daarvoor boek je in januari als journaalpost tegen die rekening, niet als factuur",
-            "De eerste maanden extra letten op rekeningkeuze en kostenplaatsen"
-          ]
+          "tip": "Bij 3310 filter je op het projectnummer in het vrije veld. Bespreek na afloop welke posten je in een echte maand zou doorzetten naar de backoffice."
         }
       ]
     },
