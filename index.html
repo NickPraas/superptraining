@@ -219,8 +219,12 @@ const now=()=>new Date().toISOString();
 const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
 const fmtT=ts=>{try{return new Date(ts).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 const dP=iso=>{const[y,m,d]=iso.split('-').map(Number),dt=new Date(y,m-1,d);return{dag:d,mnd:dt.toLocaleDateString('nl-NL',{month:'long'}),wd:dt.toLocaleDateString('nl-NL',{weekday:'long'}),kort:dt.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}};
-const isLocked=sid=>!(me&&me.trainer)&&SES[sid].s.datum>TODAY;
-const opensOn=sid=>sesLbl(sid).replace(' (avond)',', avond');
+const sesStart=sid=>{const{s}=SES[sid],[y,m,d]=s.datum.split('-').map(Number),[h,mi]=(s.start||(s.dagdeel==='avond'?'18:00':'09:00')).split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const sesEnd=sid=>{const[y,m,d]=SES[sid].s.datum.split('-').map(Number);return new Date(y,m-1,d+1)};
+const hhmm=dt=>dt.getHours()+':'+String(dt.getMinutes()).padStart(2,'0');
+const isOver=sid=>new Date()>=sesEnd(sid);
+const isLocked=sid=>{if(me&&me.trainer)return false;const n=new Date();return n<sesStart(sid)||n>=sesEnd(sid)};
+const lockTxt=sid=>{if(isOver(sid))return'Afgelopen';const st=sesStart(sid);return SES[sid].s.datum===TODAY?'Opent vandaag om '+hhmm(st):'Opent '+dP(SES[sid].s.datum).kort+' om '+hhmm(st)};
 const sesLbl=sid=>{const{s}=SES[sid],p=dP(s.datum);return p.kort+(s.dagdeel==='avond'?' (avond)':'')};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const TYPES={vraag:'Vraag',opmerking:'Opmerking',verbeter:'Verbeterpunt'};
@@ -292,7 +296,7 @@ function applyInhoud(t,doc){const list=doc?cleanOnd(doc.onderdelen):[];
 CFG.trainingen.forEach(t=>store.sub('inhoud',t.id,rows=>applyInhoud(t,rows.find(r=>r.id===t.id)),()=>{}));
 /* ---------- kopbalk ---------- */
 function renderHead(active){
-  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const ids=t.sessies.map(x=>x.id),open=ids.filter(x=>!isLocked(x));const sid=V&&V.t.id===t.id?V.sid:(ids.find(x=>SES[x].s.datum===TODAY&&!isLocked(x))||open.find(x=>SES[x].s.datum>TODAY)||open[open.length-1]||ids[0]);if(isLocked(sid))return'<span class="off" title="Opent op '+esc(opensOn(sid))+'">'+esc(t.titel)+'</span>';return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(me&&me.trainer?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
+  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const ids=t.sessies.map(x=>x.id),open=ids.filter(x=>!isLocked(x));const nw=new Date(),sid=V&&V.t.id===t.id?V.sid:(open.find(x=>sesEnd(x)>nw)||ids.find(x=>sesEnd(x)>nw)||ids[ids.length-1]);if(isLocked(sid))return'<span class="off" title="'+esc(lockTxt(sid))+'">'+esc(t.titel)+'</span>';return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(me&&me.trainer?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
   $('#who').innerHTML=me?'<span class=av>'+esc(ini(me.naam))+'</span><span>'+esc(me.naam)+(me.trainer?' · trainer':'')+'</span><button id=whoEdit>Wijzig</button>':'';
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&!me){e.preventDefault();askReg(a.dataset.sid)}});
@@ -311,10 +315,13 @@ function renderStart(){
     <label>Achternaam<input type="text" id="rAn" maxlength="60" autocomplete="family-name" value="${esc(me?.achternaam||'')}"></label>
     <label class="full">Afdeling of functie<input type="text" id="rAfd" maxlength="60" placeholder="Optioneel" value="${esc(me?.afd||'')}"></label>
     <p class="hint full" id="rHint"></p><div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" type="submit">${me?'Opslaan':'Aanmelden'}</button>${me?'<button class="btn sec" type="button" id="rCancel">Annuleren</button>':''}</div></form>`}
-  $('#tiles').innerHTML=ORDER.map(sid=>{const{t,s}=SES[sid],p=dP(s.datum),td=s.datum===TODAY,past=s.datum<TODAY,lk=isLocked(sid),fut=s.datum>TODAY,tag=lk?'div':'a';
+  renderTiles();
+}
+function renderTiles(){
+  $('#tiles').innerHTML=ORDER.map(sid=>{const{t,s}=SES[sid],p=dP(s.datum),td=s.datum===TODAY,past=isOver(sid),lk=isLocked(sid),fut=new Date()<sesStart(sid),tag=lk?'div':'a';
     return`<${tag} class="card tile${td?' today':''}${lk?' locked':''}"${lk?' aria-disabled="true"':` href="#${esc(sid)}" data-sid="${esc(sid)}"`}><div class="cal"><i>${esc(p.wd)}</i><b>${p.dag}</b><small>${esc(p.mnd)}</small></div>
     <h3>${esc(t.titel)}</h3><p>${esc(t.doelgroep)}${s.dagdeel==='avond'?', avondsessie':''}</p>
-    <div class="chips">${lk?'<span class="chip">Opent op de trainingsdag</span>':''}${fut&&!lk?'<span class="chip warn">Nog dicht voor deelnemers</span>':''}${td?'<span class="chip cy">Vandaag</span>':''}${past?'<span class="chip">Geweest</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
+    <div class="chips">${lk?'<span class="chip">'+esc(lockTxt(sid))+'</span>':''}${!lk&&!(me&&me.trainer)?'<span class="chip ok">Nu open</span>':''}${me&&me.trainer&&fut?'<span class="chip warn">Deelnemers vanaf '+esc(hhmm(sesStart(sid)))+'</span>':''}${me&&me.trainer&&past?'<span class="chip">Afgelopen</span>':''}${td&&!past?'<span class="chip cy">Vandaag</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
 }
 $('#regBox').addEventListener('submit',e=>{if(e.target.id!=='rForm')return;e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
   if(!vn){$('#rHint').textContent='Vul je voornaam in.';$('#rVn').focus();return}
@@ -578,9 +585,10 @@ $('#dag').addEventListener('change',e=>{const s=e.target.closest('select[data-df
 function route(){const h=decodeURIComponent(location.hash.slice(1));
   if(h==='trainer'&&me&&me.trainer&&!regEdit){openDag();return}
   $('#dag').hidden=true;closeDag();
-  if(SES[h]&&me&&!regEdit&&isLocked(h)){toast(SES[h].t.titel+' opent op '+opensOn(h)+'.');location.hash='';return}
+  if(SES[h]&&me&&!regEdit&&isLocked(h)){toast(SES[h].t.titel+(isOver(h)?' is afgelopen.':': '+lockTxt(h).toLowerCase()+'.'));location.hash='';return}
   if(SES[h]&&me&&!regEdit)openSession(h);else{closeSession();if(SES[h]&&!pending)pending=h;if(SES[h])regEdit=true;renderStart()}}
 addEventListener('hashchange',route);route();
+setInterval(()=>{if(!$('#start').hidden){renderTiles();renderHead(null)}},30000);
 }
 </script>
 </body></html>

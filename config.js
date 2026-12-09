@@ -7,7 +7,8 @@ window.TRAINING_CONFIG = {
   /* Wie zich met precies deze naam aanmeldt, krijgt automatisch de trainersmodus. */
   trainers: ["Nick Praas", "Thijs Bruins"],
 
-  /* Trainingen, sessies (datum JJJJ-MM-DD, dagdeel "overdag" of "avond") en onderdelen.
+  /* Trainingen, sessies (datum JJJJ-MM-DD, dagdeel "overdag" of "avond", start "UU:MM") en onderdelen.
+     Deelnemers kunnen een sessie openen vanaf de starttijd tot het eind van die dag. Trainers altijd.
      Per onderdeel mogelijk: titel, duur (minuten), intro, punten [..], afas [menupaden], tip.
      Wijzig een id niet meer zodra er feedback op is gegeven. */
   trainingen: [
@@ -20,7 +21,8 @@ window.TRAINING_CONFIG = {
         {
           "id": "finance",
           "datum": "2026-12-10",
-          "dagdeel": "overdag"
+          "dagdeel": "overdag",
+          "start": "10:00"
         }
       ],
       "onderdelen": [
@@ -151,7 +153,8 @@ window.TRAINING_CONFIG = {
         {
           "id": "hr",
           "datum": "2026-12-15",
-          "dagdeel": "overdag"
+          "dagdeel": "overdag",
+          "start": "09:00"
         }
       ],
       "onderdelen": [
@@ -355,7 +358,8 @@ window.TRAINING_CONFIG = {
         {
           "id": "backoffice",
           "datum": "2026-12-17",
-          "dagdeel": "overdag"
+          "dagdeel": "overdag",
+          "start": "09:00"
         }
       ],
       "onderdelen": [
@@ -394,12 +398,14 @@ window.TRAINING_CONFIG = {
         {
           "id": "leidinggevenden-15dec",
           "datum": "2026-12-15",
-          "dagdeel": "avond"
+          "dagdeel": "avond",
+          "start": "18:00"
         },
         {
           "id": "leidinggevenden-17dec",
           "datum": "2026-12-17",
-          "dagdeel": "avond"
+          "dagdeel": "avond",
+          "start": "18:00"
         }
       ],
       "onderdelen": [
