@@ -155,7 +155,7 @@ textarea{resize:vertical;min-height:84px}
     <section id="vTraining" class="col">
       <div id="follow" hidden></div>
       <article id="art" class="card"></article>
-      <section class="card">
+      <section class="card" id="myFb">
         <h3 style="margin-bottom:14px">Jouw feedback</h3>
         <p class="q">Hoe helder is dit onderdeel voor jou?</p>
         <div class="seg" id="beg"></div>
@@ -229,7 +229,7 @@ const hhmm=dt=>dt.getHours()+':'+String(dt.getMinutes()).padStart(2,'0');
 const isOver=sid=>new Date()>=sesEnd(sid);
 const CLOSED={},DICHT='__dicht';
 const isClosed=sid=>!!CLOSED[sid];
-const isLocked=sid=>{if(me&&me.trainer)return false;if(isClosed(sid))return true;const n=new Date();return n<sesStart(sid)||n>=sesEnd(sid)};
+const isLocked=sid=>{if(canSee())return false;if(isClosed(sid))return true;const n=new Date();return n<sesStart(sid)||n>=sesEnd(sid)};
 const lockTxt=sid=>{if(isClosed(sid))return'Afgesloten';if(isOver(sid))return'Afgelopen';const st=sesStart(sid);return SES[sid].s.datum===TODAY?'Opent vandaag om '+hhmm(st):'Opent '+dP(SES[sid].s.datum).kort+' om '+hhmm(st)};
 const sesLbl=sid=>{const{s}=SES[sid],p=dP(s.datum);return p.kort+(s.dagdeel==='avond'?' (avond)':'')};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
@@ -241,6 +241,8 @@ if(me&&!me.voornaam)me=null;
 /* ---------- opslag: centraal (Supabase) of lokaal ---------- */
 const norm=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
 const TRN=(CFG.trainers||[]).map(norm),isTrainer=n=>TRN.includes(norm(n));
+const KIJK=(CFG.meekijkers||[]).map(norm),isKijker=n=>KIJK.includes(norm(n));
+const canSee=()=>!!(me&&(me.trainer||me.kijker));
 const COLS=['feedback','begrip','besproken','huidig','deelnemers'];
 const SBOK=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^https:\/\//.test(CFG.supabaseUrl)&&!/JOUW-/.test(CFG.supabaseUrl+CFG.supabaseAnonKey)&&window.supabase);
 const store={mode:SBOK?'db':'local',ro:false,sb:SBOK?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null,
@@ -290,6 +292,7 @@ function clip(text){const done=()=>toast('Gekopieerd. Plak het in Excel.');
 $('#ovl').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='ovl'){$('#ovl').hidden=true;$('#ovl').innerHTML=''}});
 
 if(me){if(isTrainer(me.naam)){if(!me.tpw&&store.sb)me=null;else me.trainer=true}else{me.trainer=false;delete me.tpw}}
+if(me)me.kijker=!me.trainer&&isKijker(me.naam);
 if(me&&me.trainer&&store.sb)trainerOk(me.tpw).then(ok=>{if(!ok)trainerLost()}).catch(()=>{});
 /* ---------- inhoud uit de database (overschrijft config.js) ---------- */
 const CFG_OND={},CFG_CON={};CFG.trainingen.forEach(t=>{CFG_OND[t.id]=t.onderdelen;CFG_CON[t.id]=!!t.concept});
@@ -301,13 +304,13 @@ function applyInhoud(t,doc){const list=doc?cleanOnd(doc.onderdelen):[];
   if(V&&V.t===t){if(ondIdx(V.ond)<0)V.ond=t.onderdelen[0]?.id;renderArt();renderData();if(V.tab==='inhoud')edRemote()}}
 CFG.trainingen.forEach(t=>store.sub('besproken',t.id,rows=>{let ch=false;t.sessies.forEach(x=>{const r=rows.find(b=>b.ses===x.id&&b.ond===DICHT);if(!!r!==!!CLOSED[x.id])ch=true;if(r)CLOSED[x.id]=r;else delete CLOSED[x.id]});if(ch)closedChanged()},()=>{}));
 function closedChanged(){if(!$('#start').hidden){renderTiles();renderHead(null)}
-  if(V&&!(me&&me.trainer)&&isClosed(V.sid)){toast(V.t.titel+' is afgesloten. Je kunt geen feedback meer geven.');location.hash='';return}
+  if(V&&!canSee()&&isClosed(V.sid)){toast(V.t.titel+' is afgesloten. Je kunt geen feedback meer geven.');location.hash='';return}
   if(V)renderSide()}
 CFG.trainingen.forEach(t=>store.sub('inhoud',t.id,rows=>applyInhoud(t,rows.find(r=>r.id===t.id)),()=>{}));
 /* ---------- kopbalk ---------- */
 function renderHead(active){
-  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const ids=t.sessies.map(x=>x.id),open=ids.filter(x=>!isLocked(x));const nw=new Date(),sid=V&&V.t.id===t.id?V.sid:(open.find(x=>sesEnd(x)>nw)||ids.find(x=>sesEnd(x)>nw)||ids[ids.length-1]);if(isLocked(sid))return'<span class="off" title="'+esc(lockTxt(sid))+'">'+esc(t.titel)+'</span>';return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(me&&me.trainer?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
-  $('#who').innerHTML=me?'<span class=av>'+esc(ini(me.naam))+'</span><span>'+esc(me.naam)+(me.trainer?' · trainer':'')+'</span><button id=whoEdit>Wijzig</button>':'';
+  $('#nav').innerHTML='<a href="#"'+(!active?' aria-current=page':'')+'>Start</a>'+CFG.trainingen.map(t=>{const ids=t.sessies.map(x=>x.id),open=ids.filter(x=>!isLocked(x));const nw=new Date(),sid=V&&V.t.id===t.id?V.sid:(open.find(x=>sesEnd(x)>nw)||ids.find(x=>sesEnd(x)>nw)||ids[ids.length-1]);if(isLocked(sid))return'<span class="off" title="'+esc(lockTxt(sid))+'">'+esc(t.titel)+'</span>';return'<a href="#'+esc(sid)+'" data-sid="'+esc(sid)+'"'+(active===t.id?' aria-current=page':'')+'>'+esc(t.titel)+'</a>'}).join('')+(canSee()?'<a href="#trainer" class="tlink"'+(active==='__dag'?' aria-current=page':'')+'>Trainersoverzicht</a>':'');
+  $('#who').innerHTML=me?'<span class=av>'+esc(ini(me.naam))+'</span><span>'+esc(me.naam)+(me.trainer?' · trainer':me.kijker?' · meekijker':'')+'</span><button id=whoEdit>Wijzig</button>':'';
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-sid]');if(a&&!me){e.preventDefault();askReg(a.dataset.sid)}});
 $('#who').addEventListener('click',e=>{if(e.target.id==='whoEdit'){regEdit=true;if(location.hash.length>1)location.hash='';else renderStart()}});
@@ -331,12 +334,12 @@ function renderTiles(){
   $('#tiles').innerHTML=ORDER.map(sid=>{const{t,s}=SES[sid],p=dP(s.datum),td=s.datum===TODAY,past=isOver(sid),lk=isLocked(sid),fut=new Date()<sesStart(sid),tag=lk?'div':'a';
     return`<${tag} class="card tile${td?' today':''}${lk?' locked':''}"${lk?' aria-disabled="true"':` href="#${esc(sid)}" data-sid="${esc(sid)}"`}><div class="cal"><i>${esc(p.wd)}</i><b>${p.dag}</b><small>${esc(p.mnd)}</small></div>
     <h3>${esc(t.titel)}</h3><p>${esc(t.doelgroep)}${s.dagdeel==='avond'?', avondsessie':''}</p>
-    <div class="chips">${lk?'<span class="chip">'+esc(lockTxt(sid))+'</span>':''}${!lk&&!(me&&me.trainer)?'<span class="chip ok">Nu open</span>':''}${me&&me.trainer&&isClosed(sid)?'<span class="chip bad">Afgesloten</span>':''}${me&&me.trainer&&fut&&!isClosed(sid)?'<span class="chip warn">Deelnemers vanaf '+esc(hhmm(sesStart(sid)))+'</span>':''}${me&&me.trainer&&past&&!isClosed(sid)?'<span class="chip">Afgelopen</span>':''}${td&&!past?'<span class="chip cy">Vandaag</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
+    <div class="chips">${lk?'<span class="chip">'+esc(lockTxt(sid))+'</span>':''}${!lk&&!canSee()?'<span class="chip ok">Nu open</span>':''}${canSee()&&isClosed(sid)?'<span class="chip bad">Afgesloten</span>':''}${canSee()&&fut&&!isClosed(sid)?'<span class="chip warn">Deelnemers vanaf '+esc(hhmm(sesStart(sid)))+'</span>':''}${canSee()&&past&&!isClosed(sid)?'<span class="chip">Afgelopen</span>':''}${td&&!past?'<span class="chip cy">Vandaag</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
 }
 $('#regBox').addEventListener('submit',e=>{if(e.target.id!=='rForm')return;e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
   if(!vn){$('#rHint').textContent='Vul je voornaam in.';$('#rVn').focus();return}
   if(!an){$('#rHint').textContent='Vul je achternaam in.';$('#rAn').focus();return}
-  const naam=vn+' '+an,nm={pid:me?.pid||uid(),voornaam:vn,achternaam:an,naam,afd:$('#rAfd').value.trim(),trainer:isTrainer(naam)};
+  const naam=vn+' '+an,nm={pid:me?.pid||uid(),voornaam:vn,achternaam:an,naam,afd:$('#rAfd').value.trim(),trainer:isTrainer(naam)};nm.kijker=!nm.trainer&&isKijker(naam);
   if(nm.trainer&&store.sb){regPw(nm);return}finishReg(nm)});
 function finishReg(nm){me=nm;LS.set('nstr-me',me);regEdit=false;
   if(pending){const p=pending;pending=null;if(location.hash.slice(1)===p)route();else location.hash=p}else renderStart()}
@@ -368,7 +371,7 @@ async function openSession(sid){
     if(!cache){my.seen.add(c);if(my.seen.size===5){my.load=false;my.stale=false;clearTimeout(my.timer)}if(c==='deelnemers')regCheck(rows)}
     renderData()},e=>{if(V!==my)return;my.load=false;my.err=true;clearTimeout(my.timer);renderState()})));
 }
-function regCheck(rows){if(V.reg||store.ro)return;V.reg=true;const id=V.sid+'~'+me.pid,r=rows.find(x=>x.id===id);
+function regCheck(rows){if(V.reg||store.ro||me.kijker)return;V.reg=true;const id=V.sid+'~'+me.pid,r=rows.find(x=>x.id===id);
   if(!r||r.naam!==me.naam||(r.afd||'')!==(me.afd||'')||!!r.trainer!==!!me.trainer)save(()=>store.put('deelnemers',id,{tr:V.t.id,ses:V.sid,pid:me.pid,voornaam:me.voornaam,achternaam:me.achternaam,naam:me.naam,afd:me.afd||'',trainer:!!me.trainer,ts:now()}))}
 const ondIdx=id=>V.t.onderdelen.findIndex(o=>o.id===id);
 const curOnd=()=>V.t.onderdelen[ondIdx(V.ond)];
@@ -376,7 +379,7 @@ const huidig=()=>V.d.huidig.find(h=>h.ses===V.sid);
 const isDone=oid=>V.d.besproken.some(b=>b.ses===V.sid&&b.ond===oid);
 function scopeFb(){const multi=V.t.sessies.length>1;return V.d.feedback.filter(x=>!multi||x.ses===V.sid)}
 
-function renderAll(){if(!me.trainer)V.tab='training';document.querySelector('#app .tabs').hidden=!me.trainer;renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
+function renderAll(){if(!canSee()||(V.tab==='inhoud'&&!me.trainer))V.tab='training';document.querySelector('#app .tabs').hidden=!canSee();document.querySelector('[data-tab=inhoud]').hidden=!me.trainer;$('#myFb').hidden=!!me.kijker;renderHead(V.t.id);$('#sTitle').textContent='Training '+V.t.titel;$('#sDate').textContent=sesLbl(V.sid)+' · '+V.t.doelgroep.toLowerCase();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===V.tab));
   $('#vTraining').hidden=V.tab!=='training';$('#vOverzicht').hidden=V.tab!=='overzicht';$('#vInhoud').hidden=V.tab!=='inhoud';if(V.tab==='inhoud')edOpen();
   renderArt();renderForm();renderData()}
@@ -498,13 +501,13 @@ function tsv(){const t=V.t,c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
   return[['Training','Sessie','Onderdeel','Type','Vraag of opmerking','Naam','Tijd','Status','Antwoord'].join('\t')].concat(V.ovRows.map(x=>[t.titel,SES[x.ses]?sesLbl(x.ses):'',t.onderdelen[ondIdx(x.ond)]?.titel,TYPES[x.type]||x.type,x.tekst,x.naam,fmtT(x.ts),x.af?'Afgehandeld':'Open',x.antwoord].map(c).join('\t'))).join('\n')}
 
 /* ---------- acties ---------- */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V||!me.trainer)return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V||!canSee()||(b.dataset.tab==='inhoud'&&!me.trainer))return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
 $('#sClose').addEventListener('click',async e=>{const b=e.target.closest('[data-close]');if(!b||!V||!me.trainer)return;const id=V.sid+'~'+DICHT;b.disabled=true;
   const ok=await save(()=>b.dataset.close==='dicht'?store.trainer('set','besproken',id,{tr:V.t.id,ses:V.sid,ond:DICHT,naam:me.naam,ts:now()},V.t.id):store.trainer('del','besproken',id,null,V.t.id));
   if(ok)toast(b.dataset.close==='dicht'?'Training afgesloten voor deelnemers':'Training weer open voor deelnemers');b.disabled=false});
 $('#onds').addEventListener('click',e=>{const b=e.target.closest('[data-ond]');if(b)goOnd(b.dataset.ond)});
 $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){goOnd(g.dataset.go);return}
-  const b=e.target.closest('[data-act],[data-beg],[data-type]');if(!b||!V)return;const id=b.dataset.id,A=b.dataset.act;
+  const b=e.target.closest('[data-act],[data-beg],[data-type]');if(!b||!V)return;if(me.kijker&&!(b.dataset.act==='copy'))return;const id=b.dataset.id,A=b.dataset.act;
   if(b.dataset.type){V.ftype=b.dataset.type;document.querySelectorAll('#types button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(b.dataset.beg){const k=b.dataset.beg,did=V.sid+'~'+V.ond+'~'+me.pid,cur=V.d.begrip.find(x=>x.id===did);
     await save(()=>cur&&cur.v===k?store.del('begrip',did):store.put('begrip',did,{tr:V.t.id,ses:V.sid,ond:V.ond,pid:me.pid,naam:me.naam,v:k,ts:now()}));return}
@@ -522,7 +525,7 @@ $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   else if(A==='reopen'){await save(()=>store.trainer('merge','feedback',id,{af:false},V.t.id))}});
 $('#app').addEventListener('input',e=>{if(!V)return;if(e.target.id==='fbTxt'){V.draft[V.ond]=e.target.value;updSave()}else if(e.target.id==='edTxt')V.editTxt=e.target.value;else if(e.target.id==='afTxt')V.afTxt=e.target.value});
 $('#app').addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s&&V){V.filt[s.dataset.f]=s.value;renderOverview()}});
-async function saveFb(){const ta=$('#fbTxt'),v=ta.value.trim();if(!v||!V)return;const btn=$('#fbSave');btn.disabled=true;const o=V.ond;
+async function saveFb(){const ta=$('#fbTxt'),v=ta.value.trim();if(!v||!V||me.kijker)return;const btn=$('#fbSave');btn.disabled=true;const o=V.ond;
   const ok=await save(()=>store.put('feedback',uid(),{tr:V.t.id,ses:V.sid,ond:o,type:V.ftype,tekst:v,naam:me.naam,pid:me.pid,ts:now(),af:false}));
   if(ok&&V&&V.ond===o){ta.value='';V.draft[o]='';toast('Opgeslagen')}updSave()}
 $('#fbSave').addEventListener('click',saveFb);
@@ -563,7 +566,7 @@ function renderDag(){if(!D)return;D.dirty=false;const p=dP(D.day);
       ${items.map(x=>`<div class="fi${x.af?' done':''}"><div class="fh"><span class="chip t-${esc(x.type)}">${esc(TYPES[x.type]||x.type)}</span><b>${esc(x.naam)}</b><span class="small muted">${esc(fmtT(x.ts))}</span>${x.af?'<span class="chip ok">Afgehandeld</span>':'<span class="chip">Open</span>'}</div>
         <p class="pre">${esc(x.tekst)}</p>${x.antwoord&&D.afh!==x.id?'<div class="ans"><span class="label">Antwoord'+(x.afBy?' van '+esc(x.afBy):'')+'</span><p class="pre" style="margin:2px 0 0">'+esc(x.antwoord)+'</p></div>':''}
         ${D.afh===x.id?`<div class="ed"><label class="label" for="dAf">Antwoord of afspraak (optioneel)</label><textarea id="dAf" maxlength="4000"></textarea><div><button class="btn pri" data-da="afSave" data-id="${esc(x.id)}">Markeer als afgehandeld</button><button class="btn sec" data-da="afCancel">Annuleren</button></div></div>`
-          :`<div class="fa">${x.af?`<button class="btn lnk" data-da="reopen" data-id="${esc(x.id)}">Heropenen</button>`:`<button class="btn lnk" data-da="afh" data-id="${esc(x.id)}">Afhandelen</button>`}<a class="btn lnk" href="#${esc(sid)}" data-ond="${esc(o.id)}">Naar onderdeel</a></div>`}</div>`).join('')}</div>`}).join('');
+          :`<div class="fa">${!me.trainer?'':x.af?`<button class="btn lnk" data-da="reopen" data-id="${esc(x.id)}">Heropenen</button>`:`<button class="btn lnk" data-da="afh" data-id="${esc(x.id)}">Afhandelen</button>`}<a class="btn lnk" href="#${esc(sid)}" data-ond="${esc(o.id)}">Naar onderdeel</a></div>`}</div>`).join('')}</div>`}).join('');
     return`<section class="card dses"><div class="lh"><h2>${esc(sesTitle(sid))}</h2><a class="btn sec" href="#${esc(sid)}">Open training</a></div>
       <p class="muted">${pl(dl.length,'deelnemer','deelnemers')} · ${pl(total,'vraag of opmerking','vragen en opmerkingen')} · ${bes.size} van ${t.onderdelen.length} onderdelen besproken</p>
       <div class="legend">${BEG.map(([,l,c])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('')}</div>${per}
@@ -591,6 +594,7 @@ $('#dag').addEventListener('click',async e=>{if(!D)return;const t=e.target.close
   const a=e.target.closest('a[data-ond]');if(a){LS.set('nstr-pos-'+a.getAttribute('href').slice(1),a.dataset.ond);return}
   const b=e.target.closest('[data-da]');if(!b)return;const A=b.dataset.da,id=b.dataset.id,f=D.sids.flatMap(sid=>dRows(sid,'feedback')).find(x=>x.id===id);
   if(A==='xls')clip(dagXls());else if(A==='verslag')clip(dagVerslag());
+  else if(!me.trainer)return;
   else if(A==='afh'){D.afh=id;D.afTxt=f?.antwoord||'';renderDag()}
   else if(A==='afCancel'){D.afh=null;renderDag()}
   else if(A==='afSave'){b.disabled=true;if(await save(()=>store.trainer('merge','feedback',id,{af:true,antwoord:$('#dAf').value.trim(),afBy:me.naam,afTs:now()},f?f.tr:''))){D.afh=null;renderDag()}else b.disabled=false}
@@ -599,7 +603,7 @@ $('#dag').addEventListener('input',e=>{if(D&&e.target.id==='dAf')D.afTxt=e.targe
 $('#dag').addEventListener('change',e=>{const s=e.target.closest('select[data-df]');if(s&&D){D.filt[s.dataset.df]=s.value;renderDag()}});
 
 function route(){const h=decodeURIComponent(location.hash.slice(1));
-  if(h==='trainer'&&me&&me.trainer&&!regEdit){openDag();return}
+  if(h==='trainer'&&canSee()&&!regEdit){openDag();return}
   $('#dag').hidden=true;closeDag();
   if(SES[h]&&me&&!regEdit&&isLocked(h)){toast(SES[h].t.titel+(isClosed(h)?' is afgesloten.':isOver(h)?' is afgelopen.':': '+lockTxt(h).toLowerCase()+'.'));location.hash='';return}
   if(SES[h]&&me&&!regEdit)openSession(h);else{closeSession();if(SES[h]&&!pending)pending=h;if(SES[h])regEdit=true;renderStart()}}

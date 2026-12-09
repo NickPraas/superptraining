@@ -7,6 +7,9 @@ window.TRAINING_CONFIG = {
   /* Wie zich met precies deze naam aanmeldt, krijgt automatisch de trainersmodus. */
   trainers: ["Nick Praas", "Thijs Bruins"],
 
+  /* Meekijkers: zien alle trainingen, feedback en het trainersoverzicht, maar kunnen niets wijzigen en geven geen feedback. */
+  meekijkers: ["Jacco Schaap", "Gerwin van den Bos"],
+
   /* Trainingen, sessies (datum JJJJ-MM-DD, dagdeel "overdag" of "avond", start "UU:MM") en onderdelen.
      Deelnemers kunnen een sessie openen vanaf de starttijd tot het eind van die dag. Trainers altijd.
      Per onderdeel mogelijk: titel, duur (minuten), intro, punten [..], afas [menupaden], tip.
