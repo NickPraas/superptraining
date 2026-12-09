@@ -59,7 +59,8 @@ textarea{resize:vertical;min-height:84px}
 
 <style>
 .start{padding:28px 0 60px}
-.greet{margin:6px 0 26px;font-size:17px}
+.greet{margin:6px 0 16px;font-size:17px}
+.privacy{background:var(--warn-t);color:#5A3A00;border-left:4px solid var(--warn);border-radius:0 4px 4px 0;padding:10px 14px;margin:0 0 26px;max-width:110ch;font-size:14.5px}
 .reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;margin-bottom:28px;align-items:start}
 .reg form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
 .reg label{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--h)}
@@ -82,6 +83,7 @@ textarea{resize:vertical;min-height:84px}
 <main id="start" class="start" hidden><div class="wrap">
   <h1>Welkom bij de AFAS-trainingen</h1>
   <p class="greet" id="greet"></p>
+  <p class="privacy"><b>Let op:</b> zet geen persoonlijke gegevens of gevoelige informatie in je feedback, zoals een BSN, salaris- of gezondheidsgegevens, of gegevens van collega's en klanten. Andere deelnemers en de trainers kunnen alles lezen wat je vastlegt. Gebruik in voorbeelden de testgegevens uit de training.</p>
   <section class="reg" id="regBox"></section>
   <h2 style="font-size:20px;margin-bottom:14px">Planning</h2>
   <div class="tiles" id="tiles"></div>
