@@ -22,7 +22,7 @@ window.TRAINING_CONFIG = {
           "id": "finance",
           "datum": "2026-12-10",
           "dagdeel": "overdag",
-          "start": "10:00"
+          "start": "09:00"
         }
       ],
       "onderdelen": [
