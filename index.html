@@ -75,6 +75,7 @@ textarea{resize:vertical;min-height:84px}
 .tile p{font-weight:300;font-size:14.5px;margin:0}
 .tile .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:14px}
 .tile.today{outline:3px solid var(--cy)}
+.sclose{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13.5px}.sclose p{margin:0 0 8px}.sclose .btn{min-height:36px;padding:6px 14px}
 .tile.locked{opacity:.6;cursor:default}.tile.locked:hover{box-shadow:var(--sh);transform:none}
 .nav .off{color:#8FB3BA;font-size:17px;padding:6px 0 8px;border-bottom:3px solid transparent;white-space:nowrap;cursor:default}
 </style>
@@ -139,6 +140,7 @@ textarea{resize:vertical;min-height:84px}
   <aside class="card side">
     <div class="sh"><b id="sTitle"></b><small id="sDate"></small></div>
     <div class="prog"><span id="pTxt"></span><div class="bar"><i id="pBar" style="width:0"></i></div></div>
+    <div class="sclose" id="sClose" hidden></div>
     <nav class="onds" id="onds" aria-label="Onderdelen"></nav>
   </aside>
   <main>
@@ -223,8 +225,10 @@ const sesStart=sid=>{const{s}=SES[sid],[y,m,d]=s.datum.split('-').map(Number),[h
 const sesEnd=sid=>{const[y,m,d]=SES[sid].s.datum.split('-').map(Number);return new Date(y,m-1,d+1)};
 const hhmm=dt=>dt.getHours()+':'+String(dt.getMinutes()).padStart(2,'0');
 const isOver=sid=>new Date()>=sesEnd(sid);
-const isLocked=sid=>{if(me&&me.trainer)return false;const n=new Date();return n<sesStart(sid)||n>=sesEnd(sid)};
-const lockTxt=sid=>{if(isOver(sid))return'Afgelopen';const st=sesStart(sid);return SES[sid].s.datum===TODAY?'Opent vandaag om '+hhmm(st):'Opent '+dP(SES[sid].s.datum).kort+' om '+hhmm(st)};
+const CLOSED={},DICHT='__dicht';
+const isClosed=sid=>!!CLOSED[sid];
+const isLocked=sid=>{if(me&&me.trainer)return false;if(isClosed(sid))return true;const n=new Date();return n<sesStart(sid)||n>=sesEnd(sid)};
+const lockTxt=sid=>{if(isClosed(sid))return'Afgesloten';if(isOver(sid))return'Afgelopen';const st=sesStart(sid);return SES[sid].s.datum===TODAY?'Opent vandaag om '+hhmm(st):'Opent '+dP(SES[sid].s.datum).kort+' om '+hhmm(st)};
 const sesLbl=sid=>{const{s}=SES[sid],p=dP(s.datum);return p.kort+(s.dagdeel==='avond'?' (avond)':'')};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const TYPES={vraag:'Vraag',opmerking:'Opmerking',verbeter:'Verbeterpunt'};
@@ -293,6 +297,10 @@ function applyInhoud(t,doc){const list=doc?cleanOnd(doc.onderdelen):[];
   if(!$('#start').hidden)renderStart();
   if(D&&D.trs.includes(t.id)&&!D.afh)renderDag();
   if(V&&V.t===t){if(ondIdx(V.ond)<0)V.ond=t.onderdelen[0]?.id;renderArt();renderData();if(V.tab==='inhoud')edRemote()}}
+CFG.trainingen.forEach(t=>store.sub('besproken',t.id,rows=>{let ch=false;t.sessies.forEach(x=>{const r=rows.find(b=>b.ses===x.id&&b.ond===DICHT);if(!!r!==!!CLOSED[x.id])ch=true;if(r)CLOSED[x.id]=r;else delete CLOSED[x.id]});if(ch)closedChanged()},()=>{}));
+function closedChanged(){if(!$('#start').hidden){renderTiles();renderHead(null)}
+  if(V&&!(me&&me.trainer)&&isClosed(V.sid)){toast(V.t.titel+' is afgesloten. Je kunt geen feedback meer geven.');location.hash='';return}
+  if(V)renderSide()}
 CFG.trainingen.forEach(t=>store.sub('inhoud',t.id,rows=>applyInhoud(t,rows.find(r=>r.id===t.id)),()=>{}));
 /* ---------- kopbalk ---------- */
 function renderHead(active){
@@ -321,7 +329,7 @@ function renderTiles(){
   $('#tiles').innerHTML=ORDER.map(sid=>{const{t,s}=SES[sid],p=dP(s.datum),td=s.datum===TODAY,past=isOver(sid),lk=isLocked(sid),fut=new Date()<sesStart(sid),tag=lk?'div':'a';
     return`<${tag} class="card tile${td?' today':''}${lk?' locked':''}"${lk?' aria-disabled="true"':` href="#${esc(sid)}" data-sid="${esc(sid)}"`}><div class="cal"><i>${esc(p.wd)}</i><b>${p.dag}</b><small>${esc(p.mnd)}</small></div>
     <h3>${esc(t.titel)}</h3><p>${esc(t.doelgroep)}${s.dagdeel==='avond'?', avondsessie':''}</p>
-    <div class="chips">${lk?'<span class="chip">'+esc(lockTxt(sid))+'</span>':''}${!lk&&!(me&&me.trainer)?'<span class="chip ok">Nu open</span>':''}${me&&me.trainer&&fut?'<span class="chip warn">Deelnemers vanaf '+esc(hhmm(sesStart(sid)))+'</span>':''}${me&&me.trainer&&past?'<span class="chip">Afgelopen</span>':''}${td&&!past?'<span class="chip cy">Vandaag</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
+    <div class="chips">${lk?'<span class="chip">'+esc(lockTxt(sid))+'</span>':''}${!lk&&!(me&&me.trainer)?'<span class="chip ok">Nu open</span>':''}${me&&me.trainer&&isClosed(sid)?'<span class="chip bad">Afgesloten</span>':''}${me&&me.trainer&&fut&&!isClosed(sid)?'<span class="chip warn">Deelnemers vanaf '+esc(hhmm(sesStart(sid)))+'</span>':''}${me&&me.trainer&&past&&!isClosed(sid)?'<span class="chip">Afgelopen</span>':''}${td&&!past?'<span class="chip cy">Vandaag</span>':''}<span class="chip">${t.onderdelen.length} onderdelen</span>${t.sessies.length>1?'<span class="chip">sessie '+(t.sessies.indexOf(s)+1)+' van '+t.sessies.length+'</span>':''}</div></${tag}>`}).join('');
 }
 $('#regBox').addEventListener('submit',e=>{if(e.target.id!=='rForm')return;e.preventDefault();const cl=v=>v.trim().replace(/\s+/g,' ');const vn=cl($('#rVn').value),an=cl($('#rAn').value);
   if(!vn){$('#rHint').textContent='Vul je voornaam in.';$('#rVn').focus();return}
@@ -378,6 +386,9 @@ function renderState(){const el=$('#state');let t='',w=false;
   else if(V.load&&store.mode!=='local')t='Gegevens laden…';
   el.textContent=t;el.hidden=!t;el.className='state'+(w?' warn':'')}
 function renderSide(){const on=V.t.onderdelen,hu=huidig(),cnt={};scopeFb().forEach(f=>cnt[f.ond]=(cnt[f.ond]||0)+1);
+  const cl=isClosed(V.sid),sc=$('#sClose');sc.hidden=!me.trainer;
+  if(me.trainer)sc.innerHTML=cl?`<p><span class="chip bad">Afgesloten</span> Deelnemers kunnen deze training niet meer openen en geen feedback meer geven.</p><button class="btn sec" data-close="open">Weer openzetten</button>`
+    :`<p class="muted">Klaar met de training? Sluit hem af, dan komt er geen feedback meer bij.</p><button class="btn sec" data-close="dicht">Training afsluiten</button>`;
   const nd=on.filter(o=>isDone(o.id)).length;$('#pTxt').textContent=nd+' van '+on.length+' onderdelen besproken';$('#pBar').style.width=(on.length?nd/on.length*100:0)+'%';
   $('#onds').innerHTML=on.map((o,i)=>{const d=isDone(o.id);return`<button class="on" data-ond="${esc(o.id)}"${o.id===V.ond?' aria-current="true"':''}><span class="nr${d?' ok':''}">${d?'✓':i+1}</span><span>${esc(o.titel)}${hu&&hu.ond===o.id?'<em class="live">nu</em>':''}</span>${cnt[o.id]?'<span class="cnt">'+cnt[o.id]+'</span>':'<span></span>'}</button>`}).join('')}
 function renderArt(){const o=curOnd(),i=ondIdx(V.ond),n=V.t.onderdelen.length;
@@ -486,6 +497,9 @@ function tsv(){const t=V.t,c=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
 
 /* ---------- acties ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!V||!me.trainer)return;V.tab=b.dataset.tab;V.edit=V.afh=null;renderAll()});
+$('#sClose').addEventListener('click',async e=>{const b=e.target.closest('[data-close]');if(!b||!V||!me.trainer)return;const id=V.sid+'~'+DICHT;b.disabled=true;
+  const ok=await save(()=>b.dataset.close==='dicht'?store.trainer('set','besproken',id,{tr:V.t.id,ses:V.sid,ond:DICHT,naam:me.naam,ts:now()},V.t.id):store.trainer('del','besproken',id,null,V.t.id));
+  if(ok)toast(b.dataset.close==='dicht'?'Training afgesloten voor deelnemers':'Training weer open voor deelnemers');b.disabled=false});
 $('#onds').addEventListener('click',e=>{const b=e.target.closest('[data-ond]');if(b)goOnd(b.dataset.ond)});
 $('#app').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){goOnd(g.dataset.go);return}
   const b=e.target.closest('[data-act],[data-beg],[data-type]');if(!b||!V)return;const id=b.dataset.id,A=b.dataset.act;
@@ -541,7 +555,7 @@ function renderDag(){if(!D)return;D.dirty=false;const p=dP(D.day);
     return`<button role="tab" data-day="${d}" aria-selected="${d===D.day}">${esc(q.kort)}<span class="small" style="display:block;font-weight:400;color:var(--ink2)">${esc(n)}</span></button>`}).join('');
   const state=D.err?'<div class="state warn">De verbinding met de database is verbroken. Ververs de pagina.</div>':D.load&&store.mode!=='local'?'<div class="state">Gegevens laden…</div>':'';
   const secs=D.sids.map(sid=>{const{t}=SES[sid],fb=dFb(sid),beg=dRows(sid,'begrip'),dl=dRows(sid,'deelnemers').filter(x=>!x.trainer).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
-    const bes=new Set(dRows(sid,'besproken').map(b=>b.ond)),total=dRows(sid,'feedback').length;
+    const bes=new Set(dRows(sid,'besproken').map(b=>b.ond).filter(o=>o!==DICHT)),total=dRows(sid,'feedback').length;
     const per=t.onderdelen.map((o,i)=>{const r=beg.filter(b=>b.ond===o.id),n=r.length,c=k=>r.filter(b=>b.v===k).length,items=fb.filter(x=>x.ond===o.id);
       return`<div class="dond"><div class="brow"><span><b>${i+1}. ${esc(o.titel)}</b>${bes.has(o.id)?' <span class="chip ok">✓ besproken</span>':''}</span><div class="sbar">${n?BEG.map(([k,,col])=>'<i style="width:'+(c(k)/n*100)+'%;background:'+col+'"></i>').join(''):''}</div><span class="small muted" style="white-space:nowrap">${n?BEG.map(([k])=>c(k)).join(' / '):'geen scores'}</span></div>
       ${items.map(x=>`<div class="fi${x.af?' done':''}"><div class="fh"><span class="chip t-${esc(x.type)}">${esc(TYPES[x.type]||x.type)}</span><b>${esc(x.naam)}</b><span class="small muted">${esc(fmtT(x.ts))}</span>${x.af?'<span class="chip ok">Afgehandeld</span>':'<span class="chip">Open</span>'}</div>
@@ -585,7 +599,7 @@ $('#dag').addEventListener('change',e=>{const s=e.target.closest('select[data-df
 function route(){const h=decodeURIComponent(location.hash.slice(1));
   if(h==='trainer'&&me&&me.trainer&&!regEdit){openDag();return}
   $('#dag').hidden=true;closeDag();
-  if(SES[h]&&me&&!regEdit&&isLocked(h)){toast(SES[h].t.titel+(isOver(h)?' is afgelopen.':': '+lockTxt(h).toLowerCase()+'.'));location.hash='';return}
+  if(SES[h]&&me&&!regEdit&&isLocked(h)){toast(SES[h].t.titel+(isClosed(h)?' is afgesloten.':isOver(h)?' is afgelopen.':': '+lockTxt(h).toLowerCase()+'.'));location.hash='';return}
   if(SES[h]&&me&&!regEdit)openSession(h);else{closeSession();if(SES[h]&&!pending)pending=h;if(SES[h])regEdit=true;renderStart()}}
 addEventListener('hashchange',route);route();
 setInterval(()=>{if(!$('#start').hidden){renderTiles();renderHead(null)}},30000);
